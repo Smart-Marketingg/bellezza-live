@@ -1,0 +1,37 @@
+{
+ "note": "Every price is copied exactly from blashbeautyspa.com (Wix price tables, read 2026-11-12; see _research/site/services.json). Do not round or invent. Week 1/2/3 day ranges (7/14/21 days) are our reading of the grid and are on the client question list.",
+ "lashes": {
+  "looks": [
+   {"id": "classic", "name": "Classic", "label": "Most natural",
+    "text": "A single premium synthetic lash is applied to each of your natural healthy lashes. They are soft to the touch, light on your eyes, and perfectly natural looking. This set can only be as full as your natural lash enhanced."},
+   {"id": "hybrid", "name": "Hybrid", "label": "Most popular",
+    "text": "A perfect 50/50 blend of our Classic lashes and our hand made volume fans. The Hybrid set combines the classic and volume application techniques. The result is a fuller, fluffier, and more textured look."},
+   {"id": "volume", "name": "Volume", "label": "Most dramatic",
+    "text": "The perfect solution if you have sparse lashes, or you just enjoy a full fluffy look! Multiple thinner and lighter lash extensions are hand made and placed onto each natural lash, which allows the technician to add a significant amount of fullness."}
+  ],
+  "coverage": [
+   {"id": "natural", "name": "Natural coverage", "text": "Lash extensions applied to 60–70% of the natural lashes (up to 70 extensions)."},
+   {"id": "full", "name": "Full coverage", "text": "Lash extensions applied to 90–100% of your healthy natural lashes (up to 120 extensions), for the fullest, darkest, most dramatic look."}
+  ],
+  "prices": {
+   "natural": {"classic": [198, 63, 73, 83], "hybrid": [238, 83, 93, 103], "volume": [312, 98, 108, 118]},
+   "full":    {"classic": [238, 83, 93, 103], "hybrid": [288, 103, 113, 123], "volume": [358, 118, 128, 138]}
+  },
+  "first_fill_other_salon": {"classic": 88, "hybrid": 108, "volume": 123,
+   "text": "Coming from another salon? Your first fill is a 1.5-hour appointment: we fill as much as we can in that time. At least 30% of your lashes must still be on for it to count as a fill; if less, it's a new set."},
+  "notes": ["Upgrades = cost of fill + $30", "Full coverage: + $15 for every additional 30 minutes"]
+ },
+ "menu": [
+  {"id": "lift", "group": "Lash lift & tint", "items": [["Lash Lift (includes serum)", 113], ["Lash Lift & Tint", 163], ["Lash Tint", 53]],
+   "text": "A low-maintenance lift that curls and enhances your own natural lashes, for up to 6–8 weeks."},
+  {"id": "brows", "group": "Brows", "items": [["Brow Lamination", 150], ["Eyebrow Shaping & Tinting", 40], ["Eyebrow", 20], ["Eyebrow Tinting", 20]],
+   "text": "Threading, tinting and lamination for thick, fluffy, defined brows. Laminated brows last 4–8 weeks."},
+  {"id": "skin", "group": "Facials", "items": [["Bellezza Microdermabrasion Facial · 60 min", 142], ["The Bellezza Signature Facial · 60 min", 120], ["Hydra Glow Facial · 60 min", 120], ["Acne Clear Facial · 60 min", 120], ["Age-Defy Facial · 60 min", 120], ["Diamond Tip Microdermabrasion (Express) · 30 min", 98]],
+   "text": "Results-driven facials with diamond-tip microdermabrasion, extractions and a treatment mask, finished with LED."},
+  {"id": "lips", "group": "Lips & makeup", "items": [["Hydra Lips", 99], ["Makeup Application", 85]],
+   "text": "Hydra Lips cleanses, exfoliates and hydrates for soft, plump lips. Makeup from soft glam to full glam, strip lashes included."},
+  {"id": "face", "group": "Threading & waxing", "items": [["Upper Lip", 10], ["Lower Lip", 8], ["Chin", 10], ["Forehead", 10], ["Side Burns", 16], ["Cheeks", 14], ["Full Face", 54]],
+   "text": "Facial threading and waxing. Ask us about body waxing."}
+ ],
+ "facial_steps": ["Skin analysis", "Steam", "Cleanse", "Prep", "Microdermabrasion", "Mask with ice globes", "Custom serum", "LED", "Moisturize"]
+}

@@ -1,0 +1,58 @@
+{
+ "note": "Facts from _research (site-audit.md, client-facts.md, presence.md). Hours are the website's /contact hours; Google differs on Mon and Fri (client question 1).",
+ "name": "Bellezza Lash & Beauty Spa",
+ "phone": "(732) 508-6375",
+ "tel": "+17325086375",
+ "email": "blashbeautyspa@gmail.com",
+ "street": "883 W Park Ave",
+ "plaza": "CobbleStone Village",
+ "town": "Ocean Township",
+ "state": "NJ",
+ "zip": "07712",
+ "maps": "https://www.google.com/maps/search/?api=1&query=Bellezza+Lash+%26+Beauty+Spa+883+W+Park+Ave+Ocean+Township+NJ+07712",
+ "instagram": "https://www.instagram.com/bellezzalashbeautyspa/",
+ "instagram_handle": "@bellezzalashbeautyspa",
+ "facebook": "https://www.facebook.com/bellezzalash/",
+ "academy": "https://www.360lash.com/",
+ "since": 2016,
+ "rating": {"value": "4.8", "count": 234, "source": "Google", "checked": "2026-11-12"},
+ "hours": [
+  ["Mon", "10:00", "19:00"], ["Tue", "10:00", "19:00"], ["Wed", "10:00", "19:00"],
+  ["Thu", "10:00", "19:30"], ["Fri", "10:00", "19:30"], ["Sat", "09:00", "17:00"], ["Sun", null, null]
+ ],
+ "specials": {
+  "title": "November specials",
+  "ends": "2026-11-30T23:59:00-05:00",
+  "source": "Client's November list, group chat 2026-10-29. Terms to confirm (question 5).",
+  "items": [
+   {"name": "Hybrid set, natural coverage", "price": 199, "regular": 238},
+   {"name": "Microdermabrasion facial", "price": 115, "regular": 142},
+   {"name": "Lash fill + customized facial", "off": 40}
+  ]
+ },
+ "team": [
+  {"id": "gina", "name": "Gina Duran", "first": "Gina", "role": "Owner · Lash Artist · Esthetician · 360Lash Trainer", "photo": "team-gina"},
+  {"id": "allison", "name": "Allison Zeledon", "first": "Allison", "role": "Manager · Lash Artist · Esthetician · 360Lash Trainer", "photo": "team-allison"},
+  {"id": "francy", "name": "Francy Fancony", "first": "Francy", "role": "Lash Artist · 360Lash Trainer", "photo": "team-francy"},
+  {"id": "sue", "name": "Suzette Trochez", "first": "Sue", "role": "Lash Artist", "photo": "team-sue"},
+  {"id": "jenna", "name": "Jenna Attardi", "first": "Jenna", "role": "Lash Artist", "photo": "team-jenna"},
+  {"id": "yogi", "name": "Yogi Suthar", "first": "Yogi", "role": "Brow Artist", "photo": "team-yogi"},
+  {"id": "haneen", "name": "Haneen Alghamdi", "first": "Haneen", "role": "Front Desk Coordinator", "photo": "team-haneen"},
+  {"id": "chali", "name": "Chali Matipa", "first": "Chali", "role": "Front Desk Coordinator", "photo": null}
+ ],
+ "policies": [
+  ["Cancellations", "Please cancel at least 24 hours before your appointment to avoid a 50% charge. No-shows are charged 100% of the service."],
+  ["Reserving", "A credit card is required to reserve your appointment."],
+  ["Running late", "Your service may be shortened to fit the time left. 20 minutes late or more counts as a no-show."],
+  ["Lash fix", "Let us know within two to three days if something isn't right. Adjustments are free within a week of your service."]
+ ],
+ "faq": [
+  ["How long do lash extensions last?", "Lash extensions typically last 3–6 weeks, as your natural lashes shed. We recommend a fill every 2–4 weeks to keep them full."],
+  ["How long is a full set appointment?", "Plan to relax with your eyes closed for about 60–100 minutes, depending on the set."],
+  ["What's the difference between classic, hybrid and volume?", "Classic is one extension on each natural lash, the most natural look. Volume uses handmade fans of lighter lashes for a full, fluffy look. Hybrid is a 50/50 blend of the two, and our most popular set."],
+  ["Natural or full coverage?", "Natural coverage puts extensions on 60–70% of your lashes (up to 70). Full coverage covers 90–100% of your healthy lashes (up to 120) for the fullest, darkest look."],
+  ["I wear extensions from another salon. Can I get a fill?", "Yes. Your first fill is a 1.5-hour appointment and we fill as much as we can in that time. At least 30% of your lashes must still be on for it to count as a fill."],
+  ["How do I care for my lashes?", "Keep them dry for the first 24 hours, skip oil-based products and waterproof mascara, and don't pull or rub them."],
+  ["Do you only do lashes?", "No. We also do brow lamination, threading and tinting, lash lifts, facials with microdermabrasion and LED, Hydra Lips, makeup and waxing."]
+ ]
+}

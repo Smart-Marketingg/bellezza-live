@@ -1,0 +1,51 @@
+{
+ "note": "Hero film cut list: [file, start s, duration s, shot]. Sources are Smart Marketing's own 2026 Bellezza shoots (Dropbox /Smart Marketing/BELLEZZA BEAUTY SALON/7. 2026), downloaded read-only to _research/media/raw/videos (not in git). Shoot days: 2026-03-24 (IMG_47xx/48xx, iPhone HLG), 2026-06-23 (SMRT_4…, Sony proxies, anamorphic + S-Log), 2026-10-13 (IMG_34xx/35xx, iPhone HLG). Every segment sits inside one shot with no captions, logo cards or staff name embroidery (4–6 fps sheets in _research/media/sheets/fine). No full client faces: the June low-angle reveal shots were left out. Panels loop at 12 / 14.4 / 18 s and start offset (0 / 1.4 / 2.3 s) so cuts never land together.",
+ "alt": "Inside Bellezza Lash & Beauty Spa: gold tweezers placing lash extensions, a lash lift being tinted and combed, an artist at work under the lamp, the Bellezza mirror, the neon logo wall, the storefront and finished lashes.",
+ "slow": 1.1,
+ "xfade": 0.3,
+ "grade": "eq=contrast=1.04:saturation=1.06:gamma=0.99",
+ "lut": "~/Projects/work/360lash-film/lut/Neutral_A7s3_65x.cube",
+ "tracks": {
+  "hero-phone": [
+   ["IMG_3526", 5.0, 1.6, "macro: two gold tweezers isolate a lash and place an extension"],
+   ["IMG_4822", 0.2, 1.4, "tweezers lift a lash from the strip palette"],
+   ["IMG_4819", 5.2, 1.6, "profile macro: tweezers at the lash line"],
+   ["SMRT_420260623_9342", 7.2, 1.4, "tint mixed in a glass dappen dish"],
+   ["SMRT_420260623_9347", 68.9, 1.5, "pink spoolie combs the lifted, tinted lashes"],
+   ["IMG_4844", 10.6, 1.6, "artist under the arc lamp applying lashes"],
+   ["IMG_3460", 17.0, 1.4, "the Bellezza hand mirror comes in for the reveal"],
+   ["IMG_3491", 0.2, 1.6, "the neon Bellezza sign on the slat wall"],
+   ["IMG_3461", 0.0, 1.4, "the storefront: Bellezza Lash & Beauty Spa"],
+   ["SMRT_420260623_9350", 49.5, 1.9, "finished lifted, tinted lashes, eyes closed"]
+  ],
+  "hero-a": [
+   ["IMG_3525", 2.0, 2.0, "tweezers isolate and place, close"],
+   ["IMG_4821", 0.5, 2.0, "two tweezers at the lash line, profile"],
+   ["SMRT_420260623_9344", 130.0, 2.0, "macro: tint brushed over lashes on the lift shield"],
+   ["IMG_3458", 4.4, 2.0, "artist picks a lash from the palette"],
+   ["SMRT_420260623_9341", 11.4, 2.0, "developer dispensed into a dappen dish"],
+   ["IMG_4825", 9.0, 2.0, "side view: artist applying lashes"]
+  ],
+  "hero-b": [
+   ["SMRT_420260623_9338", 6.0, 2.4, "lifted lashes, static macro"],
+   ["IMG_3460", 18.8, 2.4, "client admires her lashes in the Bellezza mirror"],
+   ["SMRT_420260623_9347", 66.0, 2.4, "spoolie combs the lifted lashes"],
+   ["IMG_4776", 0.5, 2.4, "two staff at reception under the Bellezza wall"],
+   ["SMRT_420260623_9350", 49.5, 2.4, "finished lifted, tinted lashes"],
+   ["IMG_4845", 0.4, 2.4, "artist's hand over the client's eyes before the reveal"]
+  ],
+  "hero-c": [
+   ["IMG_3534", 0.5, 3.0, "reception slat wall with the sign, desk and plants"],
+   ["IMG_3448", 1.0, 3.0, "neon 'all you need is love lashes' with flower garland"],
+   ["IMG_4826", 0.5, 3.0, "product cart: bottles, dappen dishes, cotton rounds"],
+   ["SMRT_420260623_9329", 8.3, 3.0, "round LED mirror reflecting an artist at work"],
+   ["IMG_3507", 0.5, 3.0, "pink chair at the curtained window, flower wall"],
+   ["SMRT_420260623_9332", 1.0, 3.0, "gloved hand presents a product bottle"]
+  ]
+ },
+ "opts": {
+  "hero-a": {"slow": 1.0, "xfade": 0.25},
+  "hero-b": {"slow": 1.0, "xfade": 0.25},
+  "hero-c": {"slow": 1.0, "xfade": 0.25}
+ }
+}

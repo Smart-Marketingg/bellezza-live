@@ -1,0 +1,25 @@
+{
+ "phone": {
+  "h264": "/assets/video/hero-phone.mp4",
+  "av1": "/assets/video/hero-phone-av1.mp4",
+  "poster": "/assets/video/hero-phone-poster.webp"
+ },
+ "panels": [
+  {
+   "h264": "/assets/video/hero-a.mp4",
+   "av1": "/assets/video/hero-a-av1.mp4",
+   "poster": "/assets/video/hero-a-poster.webp"
+  },
+  {
+   "h264": "/assets/video/hero-b.mp4",
+   "av1": "/assets/video/hero-b-av1.mp4",
+   "poster": "/assets/video/hero-b-poster.webp"
+  },
+  {
+   "h264": "/assets/video/hero-c.mp4",
+   "av1": "/assets/video/hero-c-av1.mp4",
+   "poster": "/assets/video/hero-c-poster.webp"
+  }
+ ],
+ "alt": "Inside Bellezza Lash & Beauty Spa: gold tweezers placing lash extensions, a lash lift being tinted and combed, an artist at work under the lamp, the Bellezza mirror, the neon logo wall, the storefront and finished lashes."
+}
