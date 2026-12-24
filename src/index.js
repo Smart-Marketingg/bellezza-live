@@ -86,6 +86,7 @@ export default {
       if(p.endsWith('.pdf')||!live)r.headers.set('x-robots-tag','noindex');
       if(url.search)r.headers.set('cache-control','public, max-age=31536000, immutable');
       else if(/^\/_l\/[mp]\//.test(p))r.headers.set('cache-control','public, max-age=2592000');
+      if(r.status>=400)r.headers.set('cache-control','no-store');
       return r;
     }
     const low=p.toLowerCase();
