@@ -3,7 +3,7 @@
 .js .neon__logo{animation:none;-webkit-mask:url(/assets/img/logo-1400-v2.webp) 50%/contain no-repeat;mask:url(/assets/img/logo-1400-v2.webp) 50%/contain no-repeat} /* logo visible at once; the neon flicker stays */
 /* reviews: calm blush panel with white cards instead of a solid pink block */
 .rv{background:var(--blush)}
-.rv .caps{color:var(--pink-d)}
+.rv .caps{color:#98104c}
 .rv .stars svg{fill:var(--gold)}
 .rv__big b{color:var(--ink)}
 .rv__list li{background:#fff;border:0;padding:24px 24px 26px;box-shadow:0 18px 40px -30px #15111366;animation:none}
