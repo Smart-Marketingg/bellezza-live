@@ -1,0 +1,103 @@
+// Bellezza Lash & Beauty Spa: launch layer in front of the site Adnan built.
+// The pages, forms (/api) and Client Manager (/admin) still come from ORIGIN; this adds polish, SEO, redirects and tags.
+import {FAQ,OFFERS,H1,TITLE,NEW} from './pages.js';
+const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='3';
+const STORE='https://store26385233.company.site/Bellezza-Gift-Card-p182382953';
+const GOOGLE_VERIFY='oa876zGSPUUNGlhSw8WEjvsrx27Xy2NSwQ89JIEM-Rw';
+const REDIR={'/our-services':'/services','/facial':'/facials','/eyelash-extension':'/lash-extensions','/eyelash-extentions':'/lash-extensions','/eyelash-extensions':'/lash-extensions','/copy-of-home-1':'/','/home':'/','/about-us':'/about','/contact-us':'/contact','/book-online':'/contact','/eyelash-consent-form':'/eyelashconsentform','/copy-of-eyelash-consent-form':'/eyelashliftconsentform','/cancellation-policy':'/faq#cancellation','/lash-lifts':'/lash-lift','/eyebrow-threading':'/threading-tinting'};
+const PRIVATE=/^\/(admin|api|eyelashconsentform|eyelashliftconsentform|covidconsentform|thank-you)(\/|\.|$)/;
+const CSP="default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw=' https://www.googletagmanager.com https://connect.facebook.net https://*.callrail.com; style-src 'self'; img-src 'self' data: https:; font-src 'self'; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com https://www.facebook.com https://connect.facebook.net https://*.callrail.com; frame-src https://www.googletagmanager.com https://www.facebook.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com; frame-ancestors 'none'; upgrade-insecure-requests";
+const esc=s=>s.replace(/&(?!\w+;)/g,'&amp;').replace(/"/g,'&quot;');
+const ld=o=>`<script type="application/ld+json">${JSON.stringify(o).replace(/</g,'\\u003c')}</script>`;
+const faqHtml=(p,l)=>`<section class="blk faqx" id="questions" aria-labelledby="h-q"><div class="wrap"><div><p class="caps">Good to know</p><h2 id="h-q" class="h2">Questions, answered.</h2></div><div>${l.map(([q,a])=>`<details class="qa"><summary>${q}<span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></span></summary><p>${a}</p></details>`).join('')}</div></div></section>`;
+
+function polish(h,p){
+  const nw=NEW[p];
+  if(nw){
+    h=h.replaceAll(' aria-current="page"','');
+    h=h.replace(/<main id="main"[^>]*>[\s\S]*<\/main>/,()=>`<main id="main" tabindex="-1">${nw.main}${(h.match(/<section class="rv"[\s\S]*?<\/section>/)||[''])[0]}${(h.match(/<section class="cta"[\s\S]*?<\/section>/)||[''])[0]}</main>`);
+    h=h.replace(/<link rel="canonical"[^>]*>/,`<link rel="canonical" href="${SITE+p}">`).replace(/(property="og:url" content=")[^"]*/,`$1${SITE+p}`)
+       .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(m,j)=>/"BeautySalon","name"|"@type":"BeautySalon"/.test(j.slice(0,120))?m:'');
+    h=h.replace('</head>',ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],['Services','/services'],[nw.name.replace('&amp;','&'),p]].map(([n,u],i)=>({'@type':'ListItem',position:i+1,name:n,item:SITE+u}))})+'</head>');
+  }
+  const t=nw?[nw.title,nw.desc]:TITLE[p];
+  if(t){
+    const [a,b]=t.map(esc);
+    h=h.replace(/<title>[^<]*<\/title>/,`<title>${a}</title>`).replace(/(<meta name="description" content=")[^"]*/,`$1${b}`)
+       .replace(/((?:property="og:title"|name="twitter:title") content=")[^"]*/g,`$1${a}`).replace(/((?:property="og:description"|name="twitter:description") content=")[^"]*/g,`$1${b}`);
+  }
+  if(H1[p])h=h.replace(/(<h1 id="h1" class="ph__h">)[^<]*/,`$1${H1[p]}`);
+  h=h.replace(/<li><h3>Rebecca Kopke<\/h3>[\s\S]*?<\/li>/g,'')                       // a course description, not a review
+     .replace(/<p class="offer__left">[^<]*<\/p>/g,'<p class="spx__reg">Regular price $20</p>')  // no made-up "12 left" counters
+     .replace(/"left":\s*"[^"]*",?/g,'')
+     .replaceAll('From 234 Google','From 238 Google').replaceAll('from 234 Google','from 238 Google').replaceAll('From 234 reviews','From 238 reviews')
+     .replaceAll('This course will show you how to shape and tint eyebrows to create the full and fluffy brow look. ','')
+     .replaceAll('(min-width: 560px) 46vw, 100vw','46vw')
+     .replace(/https:\/\/[\w-]+\.filesusr\.com\/ugd\/816b0d_[\w]+\.pdf/g,'/_l/bellezza-lash-aftercare-guide.pdf')
+     .replace(/https:\/\/[\w-]+\.filesusr\.com\/ugd\/7198b8_[\w]+\.pdf/g,'/_l/bellezza-service-prices.pdf');
+  if(p==='/')h=h.replace('<span class="hero__h2">Stunning lashes in the blink of an eye.</span>','<span class="hero__h2">Stunning lashes in the blink of an eye. Lash extensions, brows and facials in Ocean Township, NJ.</span>');
+  if(p==='/gift-cards')h=h.replace(/(<a class="btn[^>]*href=")https:\/\/www\.blashbeautyspa\.com\/gift-cards(">Buy a gift card)/g,`$1${STORE}$2`)
+     .replace(/(<\/a><\/div>)(\s*<\/div> <\/section> <section class="blk blk--soft" id="our-services")/,'$1<p class="gift__note">Choose $50 or $100. Your gift card is emailed after we confirm the order.</p>$2');
+  // link the two new service pages from the menus and the services page
+  h=h.replace(/(<div class="hd__ddm" id="dd-services">[\s\S]*?<a href="\/lash-extensions"[^>]*>Lash extensions<\/a>)(<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/lash-lift">Lash lift &amp; tint</a>$2<a href="/brow-lamination">Brow lamination</a>');
+  h=h.replace(/(<div class="sheet__sub"[^>]*aria-label="Service pages">[\s\S]*?<a href="\/lash-extensions"[^>]*>[^<]*<\/a>)(<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/lash-lift" data-close>Lash lift &amp; tint</a>$2<a href="/brow-lamination" data-close>Brow lamination</a>')
+     .replace(/<li><a href="[^"]*">Lash lift &amp; tint<\/a><\/li>/,'<li><a href="/lash-lift">Lash lift &amp; tint</a></li>').replace(/(<li><a href="\/threading-tinting"[^>]*>Threading &amp; tinting<\/a><\/li>)/,'$1<li><a href="/brow-lamination">Brow lamination</a></li>');
+  if(p==='/services')h=h.replace('data-service="Lash lift &amp; tint">Request a lash lift</a>','data-service="Lash lift &amp; tint">Request a lash lift</a><a class="tlink" href="/lash-lift">About lash lifts</a>')
+     .replace(/(<span class="menu__n">)Brow Lamination(<\/span>)/,'$1<a href="/brow-lamination">Brow Lamination</a>$2');
+  if(p==='/threading-tinting')h=h.replace(/(<span class="menu__n">)Brow Lamination(<\/span>)/,'$1<a href="/brow-lamination">Brow Lamination</a>$2');
+  let head='';
+  const f=FAQ[p];
+  if(f){
+    const s=faqHtml(p,f);
+    if(h.includes('<!--faq-->'))h=h.replace('<!--faq-->',()=>s);
+    else{const i=['id="our-services"','id="get-in-touch"','id="reviews"'].map(k=>h.indexOf(k)).filter(i=>i>0).sort((a,b)=>a-b)[0];
+      if(i){const j=h.lastIndexOf('<section',i);h=h.slice(0,j)+s+h.slice(j)}}
+    head+=ld({'@context':'https://schema.org','@type':'FAQPage','@id':SITE+p+'#faq',mainEntity:f.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+  }
+  const o=OFFERS[p];
+  if(o)h=h.replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"Service"[\s\S]*?<\/script>/,'');
+  if(o)head+=ld({'@context':'https://schema.org','@type':'Service','@id':SITE+p+'#service',name:o[0],serviceType:o[0],url:SITE+p,provider:{'@id':SITE+'/#salon'},areaServed:['Ocean Township','Oakhurst','Asbury Park','Long Branch','Eatontown','Deal'].map(n=>({'@type':'City',name:n+', NJ'})),offers:o[1].map(([n,x])=>({'@type':'Offer',name:n,price:String(x),priceCurrency:'USD'}))});
+  h=h.replace(/("@type":"BeautySalon","name":"[^"]*",)/,'$1"priceRange":"$$$$","geo":{"@type":"GeoCoordinates","latitude":40.263435,"longitude":-74.046022},');
+  if(p==='/')head=`<meta name="google-site-verification" content="${GOOGLE_VERIFY}">`+head;
+  if(p==='/thank-you')h=h.replace(/<meta name="robots" content="[^"]*">/,'<meta name="robots" content="noindex, follow">');
+  head+=`<link rel="stylesheet" href="/_l/polish.css?v=${V}">`;
+  if(!PRIVATE.test(p))head+=`<script src="/_l/tracking.js?v=${V}" defer></script>`;
+  return h.replace('</head>',()=>head+'</head>');
+}
+
+export default {
+  async fetch(request,env){
+    const url=new URL(request.url), live=url.hostname===HOST;
+    let p=url.pathname.length>1?url.pathname.replace(/\/+$/,'')||'/':'/';
+    if(url.hostname==='blashbeautyspa.com')return Response.redirect(SITE+url.pathname+url.search,301);
+    if(p==='/llms.txt'||p.startsWith('/_l/')){
+      const a=await env.ASSETS.fetch(request), r=new Response(a.body,a);
+      if(p.endsWith('.pdf')||!live)r.headers.set('x-robots-tag','noindex');
+      if(url.search)r.headers.set('cache-control','public, max-age=31536000, immutable');
+      return r;
+    }
+    const low=p.toLowerCase();
+    let to=REDIR[low]||(low.startsWith('/online-store')||low.startsWith('/gift-cards/')?'/gift-cards':low.startsWith('/_files/')&&low.endsWith('.pdf')?'/_l/bellezza-service-prices.pdf':null);
+    if(to){const [a,b]=to.split('#');return Response.redirect(url.origin+a+url.search+(b?'#'+b:''),301)}
+    // everything else comes from the site Adnan built
+    const up=new Request(ORIGIN+(NEW[p]?'/hydralips':url.pathname)+url.search,request), hd=new Headers(up.headers);
+    for(const k of ['origin','referer']){const v=hd.get(k);if(v&&v.startsWith(url.origin))hd.set(k,v.replace(url.origin,ORIGIN))}
+    if(NEW[p]){hd.delete('if-none-match');hd.delete('if-modified-since')}
+    const res=await fetch(new Request(up,{headers:hd,redirect:'manual'}));
+    const out=new Headers(res.headers), loc=out.get('location');
+    if(loc)out.set('location',loc.replace(ORIGIN,url.origin));
+    out.delete('report-to');out.delete('nel');
+    const priv=PRIVATE.test(p);
+    if(live&&!/^\/(admin|api)/.test(p)&&p!=='/thank-you')out.delete('x-robots-tag');else out.set('x-robots-tag','noindex, nofollow');
+    if(p==='/sitemap.xml'&&res.ok){
+      const day='2026-12-24', x=(await res.text()).replace(/<lastmod>[^<]*/g,'<lastmod>'+day).replace('</urlset>',Object.keys(NEW).map(u=>`  <url><loc>${SITE+u}</loc><lastmod>${day}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n`).join('')+'</urlset>');
+      out.delete('etag');out.delete('content-length');return new Response(x,{status:200,headers:out});
+    }
+    if(/^\/(admin|api)/.test(p)||!(out.get('content-type')||'').includes('text/html')||!res.body||request.method!=='GET')return new Response(res.body,{status:res.status,headers:out});
+    out.delete('etag');out.delete('content-length');out.delete('last-modified');
+    if(!priv)out.set('content-security-policy',CSP);
+    out.set('cache-control','public, max-age=0, must-revalidate');
+    const html=await res.text();
+    return new Response(res.status===200?polish(html,p):html.replace('</head>',`<link rel="stylesheet" href="/_l/polish.css?v=${V}"></head>`),{status:res.status,headers:out});
+  }
+};
