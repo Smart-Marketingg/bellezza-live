@@ -1,7 +1,10 @@
 // Bellezza Lash & Beauty Spa: launch layer in front of the site Adnan built.
 // The pages, forms (/api) and Client Manager (/admin) still come from ORIGIN; this adds polish, SEO, redirects and tags.
 import {FAQ,OFFERS,H1,TITLE,NEW} from './pages.js';
-const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='6';
+import {OFFER,OFFERPAGE,home,gallery,specials,films,swap} from './home.js';
+import {crmJs,crmCss} from './crm.js';
+NEW[OFFER]=OFFERPAGE;
+const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='7';
 const GIFT=`<p class="lede">Pick an amount and check out securely with PayPal or Venmo. We email the gift card, so you can forward it or print it out.</p><div class="gcs"><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%2450%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$50</b><i>Buy the $50 card</i></span></a><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%24100%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$100</b><i>Buy the $100 card</i></span></a></div><p class="gift__note">Checkout opens in our secure gift card store. The card is emailed after we confirm the order.</p>`;
 const GOOGLE_VERIFY='oa876zGSPUUNGlhSw8WEjvsrx27Xy2NSwQ89JIEM-Rw';
 const REDIR={'/our-services':'/services','/facial':'/facials','/eyelash-extension':'/lash-extensions','/eyelash-extentions':'/lash-extensions','/eyelash-extensions':'/lash-extensions','/copy-of-home-1':'/','/home':'/','/about-us':'/about','/contact-us':'/contact','/book-online':'/contact','/eyelash-consent-form':'/eyelashconsentform','/copy-of-eyelash-consent-form':'/eyelashliftconsentform','/cancellation-policy':'/faq#cancellation','/lash-lifts':'/lash-lift','/eyebrow-threading':'/threading-tinting'};
@@ -15,10 +18,11 @@ function polish(h,p){
   const nw=NEW[p];
   if(nw){
     h=h.replaceAll(' aria-current="page"','');
-    h=h.replace(/<main id="main"[^>]*>[\s\S]*<\/main>/,()=>`<main id="main" tabindex="-1">${nw.main}${(h.match(/<section class="rv"[\s\S]*?<\/section>/)||[''])[0]}${(h.match(/<section class="cta"[\s\S]*?<\/section>/)||[''])[0]}</main>`);
+    h=h.replace(/<main id="main"[^>]*>[\s\S]*<\/main>/,()=>`<main id="main" tabindex="-1">${nw.main}${p===OFFER?'':(h.match(/<section class="rv"[\s\S]*?<\/section>/)||[''])[0]+(h.match(/<section class="cta"[\s\S]*?<\/section>/)||[''])[0]}</main>`);
+    if(p===OFFER)h=h.replace(/(<a class="dock__main" href=")[^"]*("[^>]*>[\s\S]*?<span>)[^<]*/,'$1#claim$2Get offer').replace(/(id="main"|<header[\s\S]*?<\/header>)/,m=>m.replace(/is-(?:on|cur|here|active)\b/g,''));
     h=h.replace(/<link rel="canonical"[^>]*>/,`<link rel="canonical" href="${SITE+p}">`).replace(/(property="og:url" content=")[^"]*/,`$1${SITE+p}`)
        .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(m,j)=>/"BeautySalon","name"|"@type":"BeautySalon"/.test(j.slice(0,120))?m:'');
-    h=h.replace('</head>',ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],['Services','/services'],[nw.name.replace('&amp;','&'),p]].map(([n,u],i)=>({'@type':'ListItem',position:i+1,name:n,item:SITE+u}))})+'</head>');
+    h=h.replace('</head>',ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],p===OFFER?['Specials','/specials']:['Services','/services'],[nw.name.replace('&amp;','&'),p]].map(([n,u],i)=>({'@type':'ListItem',position:i+1,name:n,item:SITE+u}))})+'</head>');
   }
   const t=nw?[nw.title,nw.desc]:TITLE[p];
   if(t){
@@ -46,6 +50,12 @@ function polish(h,p){
   if(p==='/services')h=h.replace('data-service="Lash lift &amp; tint">Request a lash lift</a>','data-service="Lash lift &amp; tint">Request a lash lift</a><a class="tlink" href="/lash-lift">About lash lifts</a>')
      .replace(/(<span class="menu__n">)Brow Lamination(<\/span>)/,'$1<a href="/brow-lamination">Brow Lamination</a>$2');
   if(p==='/threading-tinting')h=h.replace(/(<span class="menu__n">)Brow Lamination(<\/span>)/,'$1<a href="/brow-lamination">Brow Lamination</a>$2');
+  if(p==='/')h=home(h);
+  if(p==='/gallery')h=gallery(h);
+  if(p==='/specials')h=specials(h);
+  h=swap(films(h,p));
+  // the offer has its own form, so it is not a choice in the appointment forms
+  h=h.replace(/<option>(?:November special|A current special)<\/option>/g,'').replaceAll('/assets/img/og-v1.jpg','/_l/m/og-2026.jpg').replaceAll('The Bellezza Lash &amp; Beauty Spa logo on the reception wall','The Bellezza Lash &amp; Beauty Spa team in Ocean Township');
   let head='';
   const f=FAQ[p];
   if(f){
@@ -62,7 +72,7 @@ function polish(h,p){
   if(p==='/')head=`<meta name="google-site-verification" content="${GOOGLE_VERIFY}">`+head;
   if(p==='/thank-you')h=h.replace(/<meta name="robots" content="[^"]*">/,'<meta name="robots" content="noindex, follow">');
   head+=`<link rel="stylesheet" href="/_l/polish.css?v=${V}">`;
-  if(!PRIVATE.test(p))head+=`<script src="/_l/tracking.js?v=${V}" defer></script>`;
+  if(!PRIVATE.test(p))head+=`<script src="/_l/tracking.js?v=${V}" defer></script><script src="/_l/site.js?v=${V}" defer></script>`;
   return h.replace('</head>',()=>head+'</head>');
 }
 
@@ -75,6 +85,7 @@ export default {
       const a=await env.ASSETS.fetch(request), r=new Response(a.body,a);
       if(p.endsWith('.pdf')||!live)r.headers.set('x-robots-tag','noindex');
       if(url.search)r.headers.set('cache-control','public, max-age=31536000, immutable');
+      else if(/^\/_l\/[mp]\//.test(p))r.headers.set('cache-control','public, max-age=2592000');
       return r;
     }
     const low=p.toLowerCase();
@@ -83,12 +94,17 @@ export default {
     // everything else comes from the site Adnan built
     const up=new Request(ORIGIN+(NEW[p]?'/hydralips':url.pathname)+url.search,request), hd=new Headers(up.headers);
     for(const k of ['origin','referer']){const v=hd.get(k);if(v&&v.startsWith(url.origin))hd.set(k,v.replace(url.origin,ORIGIN))}
-    if(NEW[p]){hd.delete('if-none-match');hd.delete('if-modified-since')}
+    hd.delete('if-none-match');hd.delete('if-modified-since');
     const res=await fetch(new Request(up,{headers:hd,redirect:'manual'}));
     const out=new Headers(res.headers), loc=out.get('location');
     if(loc)out.set('location',loc.replace(ORIGIN,url.origin));
     out.delete('report-to');out.delete('nel');
     const priv=PRIVATE.test(p);
+    if(res.ok&&request.method==='GET'&&(p==='/admin/admin.js'||p==='/admin/admin.css')){
+      const t=await res.text(), c=p.endsWith('.js')?crmJs(t):{ok:true,js:t+crmCss};
+      out.delete('etag');out.delete('last-modified');out.delete('content-length');out.set('cache-control','no-cache');out.set('x-crm-offer',c.ok?'on':'off');out.set('x-robots-tag','noindex, nofollow');
+      return new Response(c.js,{status:200,headers:out});
+    }
     if(live&&!/^\/(admin|api)/.test(p)&&p!=='/thank-you')out.delete('x-robots-tag');else out.set('x-robots-tag','noindex, nofollow');
     if(p==='/sitemap.xml'&&res.ok){
       const day='2026-12-24', x=(await res.text()).replace(/<lastmod>[^<]*/g,'<lastmod>'+day).replace('</urlset>',Object.keys(NEW).map(u=>`  <url><loc>${SITE+u}</loc><lastmod>${day}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n`).join('')+'</urlset>');
