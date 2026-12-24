@@ -1,8 +1,8 @@
 // Bellezza Lash & Beauty Spa: launch layer in front of the site Adnan built.
 // The pages, forms (/api) and Client Manager (/admin) still come from ORIGIN; this adds polish, SEO, redirects and tags.
 import {FAQ,OFFERS,H1,TITLE,NEW} from './pages.js';
-const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='4';
-const STORE='https://store26385233.company.site/Bellezza-Gift-Card-p182382953';
+const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='5';
+const GIFT=`<p class="lede">Pick an amount and check out securely with PayPal or Venmo. We email the gift card, so you can forward it or print it out.</p><div class="gcs"><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%2450%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$50</b><i>Buy the $50 card</i></span></a><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%24100%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$100</b><i>Buy the $100 card</i></span></a></div><p class="gift__note">Checkout opens in our secure gift card store. The card is emailed after we confirm the order.</p>`;
 const GOOGLE_VERIFY='oa876zGSPUUNGlhSw8WEjvsrx27Xy2NSwQ89JIEM-Rw';
 const REDIR={'/our-services':'/services','/facial':'/facials','/eyelash-extension':'/lash-extensions','/eyelash-extentions':'/lash-extensions','/eyelash-extensions':'/lash-extensions','/copy-of-home-1':'/','/home':'/','/about-us':'/about','/contact-us':'/contact','/book-online':'/contact','/eyelash-consent-form':'/eyelashconsentform','/copy-of-eyelash-consent-form':'/eyelashliftconsentform','/cancellation-policy':'/faq#cancellation','/lash-lifts':'/lash-lift','/eyebrow-threading':'/threading-tinting'};
 const PRIVATE=/^\/(admin|api|eyelashconsentform|eyelashliftconsentform|covidconsentform|thank-you)(\/|\.|$)/;
@@ -37,8 +37,8 @@ function polish(h,p){
      .replace(/https:\/\/[\w-]+\.filesusr\.com\/ugd\/7198b8_[\w]+\.pdf/g,'/_l/bellezza-service-prices.pdf');
   if(p==='/')h=h.replace('<span class="hero__h2">Stunning lashes in the blink of an eye.</span>','<span class="hero__h2">Stunning lashes in the blink of an eye. Lash extensions, brows and facials in Ocean Township, NJ.</span>');
   h=h.replace(/(<a class="btn[^>]*>)Learn more<\/a>/g,'$1See the course</a>');
-  if(p==='/gift-cards')h=h.replace(/(<a class="btn[^>]*href=")https:\/\/www\.blashbeautyspa\.com\/gift-cards(">Buy a gift card)/g,`$1${STORE}$2`)
-     .replace(/(<\/a><\/div>)(\s*<\/div> <\/section> <section class="blk blk--soft" id="our-services")/,'$1<p class="gift__note">Choose $50 or $100. Your gift card is emailed after we confirm the order.</p>$2');
+  if(p==='/gift-cards')h=h.replace(/(<a class="btn[^>]*href=")https:\/\/www\.blashbeautyspa\.com\/gift-cards(">Buy a gift card)/,(m,a,b)=>a+'#buy'+b)
+     .replace(/<p class="lede">Simply click the gift card below[\s\S]*?<\/p>\s*<div class="vf__acts">[\s\S]*?<\/div>/,()=>GIFT);
   // link the two new service pages from the menus and the services page
   h=h.replace(/(<div class="hd__ddm" id="dd-services">[\s\S]*?<a href="\/lash-extensions"[^>]*>Lash extensions<\/a>)(<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/lash-lift">Lash lift &amp; tint</a>$2<a href="/brow-lamination">Brow lamination</a>');
   h=h.replace(/(<div class="sheet__sub"[^>]*aria-label="Service pages">[\s\S]*?<a href="\/lash-extensions"[^>]*>[^<]*<\/a>)(<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/lash-lift" data-close>Lash lift &amp; tint</a>$2<a href="/brow-lamination" data-close>Brow lamination</a>')
