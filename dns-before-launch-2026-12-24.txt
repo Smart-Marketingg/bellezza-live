@@ -1,0 +1,6 @@
+blashbeautyspa.com DNS (Wix) before launch. Only the www CNAME was changed.
+www CNAME cdn3.wixdns.net (3600)   <- put this back to roll back
+@ A 185.230.63.171 185.230.63.186 185.230.63.107 (3600)
+@ MX 0 smtp.secureserver.net, 10 mailstore1.secureserver.net
+@ TXT facebook-domain-verification (kept)
+mail MX mxa/mxb.mailgun.org, SPF, DMARC, DKIM (kept); email CNAME email.secureserver.net; m CNAME www131.wixdns.net; email.mail CNAME mailgun.org

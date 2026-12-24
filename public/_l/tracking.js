@@ -3,7 +3,7 @@
    which are not Bellezza's. Before ads restart, unlink those destinations or use a clean tag.
    Conversion labels: form _MbLCP3GyYsBEOOQ5ZAD, call ATZ9CN3N0MIBEOOQ5ZAD. */
 (function(){
-  var C={ga4:'',pixel:'1023439999366831',
+  var C={ga4:'G-2ZBY54YHD2',pixel:'1023439999366831',
          callrail:'https://cdn.callrail.com/companies/478949881/c5fb7a7c42f6d518fd37/12/swap.js'};
   if(location.hostname!=='www.blashbeautyspa.com')return;
   var w=window,d=document;
