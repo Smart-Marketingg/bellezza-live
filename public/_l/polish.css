@@ -213,8 +213,6 @@
 .n-of__f legend{font-size:.95rem;font-weight:600;margin-bottom:8px}
 .n-ck input{margin:0}
 @media (width<=899px){
-  /* phone film: native-sharp crop in the top two thirds, so the eyes stay clear of the logo */
-  .hero__film--phone{position:absolute;inset:0 0 auto;height:68%;-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}
 }
 
 /* new client offer on the homepage: clear, but below the services */
@@ -230,3 +228,28 @@
 .n-off img{width:100%;height:100%;object-fit:cover}
 @media (width>=900px){.n-off__c{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (width<=899px){.n-off .btn{width:100%}}
+
+/* hero v3: the film is the hero. Phone shows the whole 9:16 frame, with a small logo on top and the headline on its bottom edge */
+@media (width<=899px){
+  .hero{--film:min(177.78vw,84svh);min-height:0}
+  .hero__film--phone{inset:0 0 auto;height:var(--film)}
+  .hero__film--phone:after{background:linear-gradient(#15111380 0,#15111300 16%,#15111300 66%,#151113b3 84%,var(--ink) 100%)}
+  .hero .neon{position:absolute;top:14px;left:var(--gut);width:150px;margin:0;filter:drop-shadow(0 0 1px #ffffffe6) drop-shadow(0 0 7px #ef3e93b3)}
+  .hero__in{padding-top:calc(var(--film) - 128px);align-self:start}
+  .hero__kick{margin-bottom:8px;text-shadow:0 1px 8px #151113}
+  .hero__h1{font-size:clamp(2rem,9.6vw,3.4rem);line-height:1;text-shadow:0 1px 14px #15111399}
+  .hero__copy{display:flex;flex-direction:column}
+  .hero__h{display:contents}
+  .hero__h1{order:1}.hero__kick{order:0}.hero__cta{order:2}.hero__h2{order:3}.hero__rate{order:4}
+  .hero__cta{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-top:18px}
+  .hero__cta .btn{padding-inline:8px;font-size:.98rem;white-space:nowrap}
+}
+@media (width>=900px){
+  .hero__in{grid-template-columns:minmax(0,3.5fr) minmax(0,7.5fr);gap:clamp(24px,3vw,48px);padding-top:calc(var(--hd) + 16px);padding-bottom:28px}
+  .hero__h1{font-size:clamp(2.6rem,4.5vw,4.6rem)}
+  .hero .neon{width:min(420px,100%)}
+  .hero__panels{margin-right:calc(var(--gut)*-.5)}
+  .pan--0{margin-top:7%}.pan--2{margin-top:14%}
+}
+@media (width>=900px){.hero__kick span:last-child,.hero__kick i:last-of-type{display:none}}
+@media (width>=1500px){.hero__in{max-width:min(1680px,94vw)}}
