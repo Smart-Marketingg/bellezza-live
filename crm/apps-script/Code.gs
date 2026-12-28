@@ -8,15 +8,15 @@
  * Setup: paste this file and appsscript.json, edit CONFIG, run setup(), deploy as a web app
  * (Execute as: Me, Who has access: Anyone). Full steps: crm/SETUP-GUIDE.md in the website repository.
  *
- * Privacy: this CRM holds appointment requests and messages only. No payment details, no medical
- * information, no consent paperwork (signed consent forms are only emailed, see consent_).
+ * Privacy: this CRM holds appointment requests, messages and signed consent forms (see consent_).
+ * No payment details, no medical information.
  */
 
 /* =====================================================================================
  * CONFIG — business details and defaults. Change here, then run setup() and deploy a new version.
  * ===================================================================================== */
 var CONFIG = {
-  VERSION: '1.2.0',
+  VERSION: '1.3.0',
   BUSINESS_NAME: 'Bellezza Lash & Beauty Spa',
   BUSINESS_EMAIL: 'blashbeautyspa@gmail.com',
   BUSINESS_PHONE: '(732) 508-6375',
@@ -55,7 +55,7 @@ var CONFIG = {
   DAYS: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   TIMES: ['Morning', 'Afternoon', 'Evening'],
   PRIORITIES: ['Low', 'Medium', 'High'],
-  FORM_TYPES: { full: 'Appointment request', quick: 'Quick request', message: 'Message', manual: 'Added by staff' },
+  FORM_TYPES: { full: 'Appointment request', quick: 'Quick request', message: 'Message', manual: 'Added by staff', consent: 'Signed consent form' },
   LIMITS: { fullName: 80, phone: 30, email: 120, service: 80, clientStatus: 20, preferredDays: 40, preferredTime: 12, message: 1000,
             page: 300, landing: 300, referrer: 300, utm: 120, notes: 4000, note: 2000, title: 200, description: 2000, default: 500 },
   DEFAULT_SETTINGS: {
@@ -69,6 +69,8 @@ var CONFIG = {
     maxLinks: 1
   },
   BACKUP_FOLDER: 'Bellezza CRM Backups',
+  CONSENT_FOLDER: 'Bellezza Signed Consent Forms',   // signature pictures, private to the account that runs this script
+  CONSENT_SERVICES: { eyelash: 'Eyelash extensions', lashlift: 'Lash lift & tint', covid: 'Something else / not sure' },
   BACKUPS_KEPT: 8,
   ANALYTICS_KEEP_DAYS: 400,
   AUDIT_KEEP_DAYS: 730
@@ -82,6 +84,7 @@ var TABS = {
     'source', 'referrer', 'page', 'landing', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
     'assignee', 'notes', 'lastContactedAt', 'appointmentAt', 'duplicateOf', 'archived', 'createdAt', 'updatedAt'],
   Activity: ['id', 'recordId', 'at', 'by', 'type', 'text'],
+  Consents: ['id', 'recordId', 'signedAt', 'form', 'title', 'fullName', 'email', 'phone', 'formDate', 'agreed', 'signatureFile'],
   Tasks: ['id', 'recordId', 'title', 'description', 'assignee', 'due', 'priority', 'status', 'createdBy', 'createdAt', 'updatedAt', 'completedAt'],
   Templates: ['id', 'name', 'subject', 'body', 'purpose', 'updatedAt', 'updatedBy'],
   Settings: ['key', 'value', 'updatedAt'],
@@ -319,6 +322,7 @@ function doPost(e) {
 /* =====================================================================================
  * Website submissions
  * ===================================================================================== */
+function webKind_(k) { return CONFIG.FORM_TYPES[k] && k !== 'manual' && k !== 'consent' ? k : 'full'; }
 function sourceOf_(r) {
   if (r.utm_source) return r.utm_source.toLowerCase();
   var ref = String(r.referrer || '').toLowerCase(), host = (ref.match(/^https?:\/\/([^\/?#]+)/) || [])[1] || '';
@@ -335,7 +339,7 @@ function submit_(b) {
   var d = b.data || {}, m = b.meta || {};
   if (str_(d.website)) return { ok: true };                       // honeypot (the website also checks it)
   if (!originOk_(b.origin)) { quarantine_('Sent from an unknown website: ' + str_(b.origin, 80), d, m); return { ok: true }; }
-  var type = CONFIG.FORM_TYPES[d.kind] && d.kind !== 'manual' ? d.kind : 'full';
+  var type = webKind_(d.kind);
   var r = {
     formType: type,
     fullName: str_(d.name, CONFIG.LIMITS.fullName), phone: str_(d.phone, CONFIG.LIMITS.phone), email: str_(d.email, CONFIG.LIMITS.email).toLowerCase(),
@@ -396,7 +400,7 @@ function spamReason_(r, m, st) {
   return '';
 }
 
-// A signed consent form from the website: emailed to the alert addresses with the signature attached. Not stored in the CRM.
+// A signed consent form from the website: saved on the client's record and emailed to the alert addresses with the signature attached.
 function consent_(b) {
   if (!originOk_(b.origin)) return { ok: false, error: 'origin' };
   var d = b.data || {}, title = str_(b.title, 80), name = (str_(d.first, 60) + ' ' + str_(d.last, 60)).trim();
@@ -409,16 +413,60 @@ function consent_(b) {
   if (!to.length) to = [CONFIG.BUSINESS_EMAIL];
   var rows = [['Name', name], ['Email', email], ['Phone', str_(d.phone, 30)], ['Date on the form', str_(d.date, 10) || '-'], ['Received', fmt_(now_())]];
   var agreed = (Array.isArray(d.agreed) ? d.agreed : []).slice(0, 20).map(function (x) { return str_(x, 400); }).filter(String);
-  var intro = 'Signed on the website. The signature is attached as a picture. Keep this email as your copy of the form.';
-  send_({
+  var form = CONFIG.CONSENT_SERVICES[d.form] ? d.form : 'eyelash', bytes = Utilities.base64Decode(sig[1]), rid = '';
+  try {
+    rid = saveConsent_({ form: form, title: title, fullName: name, email: email, phone: str_(d.phone, 30), formDate: str_(d.date, 10), agreed: agreed }, bytes);
+  } catch (err) { Logger.log('consent save failed: ' + err); }     // the email below is then the only copy, and says so
+  var intro = 'Signed on the website. The signature is attached as a picture. ' +
+    (rid ? 'A copy is saved on the client\'s record in the CRM.' : 'It could not be saved in the CRM, so keep this email as your copy.');
+  try { send_({
     to: to.join(','), replyTo: email, subject: (title + ': ' + name).slice(0, 120),
     htmlBody: shell_(title, '<p style="line-height:1.6">' + intro + '</p><table role="presentation" cellpadding="6" style="font-size:15px">' +
       rows.map(function (r) { return '<tr><td><b>' + esc_(r[0]) + '</b></td><td>' + esc_(r[1]) + '</td></tr>'; }).join('') + '</table>' +
-      (agreed.length ? '<p><b>Agreed to</b></p><ul>' + agreed.map(function (a) { return '<li>' + esc_(a) + '</li>'; }).join('') + '</ul>' : '')),
-    body: title + '\n' + intro + '\n\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + (agreed.length ? '\n\nAgreed to:\n- ' + agreed.join('\n- ') : ''),
-    attachments: [Utilities.newBlob(Utilities.base64Decode(sig[1]), 'image/png', 'signature.png')]
-  });
+      (agreed.length ? '<p><b>Agreed to</b></p><ul>' + agreed.map(function (a) { return '<li>' + esc_(a) + '</li>'; }).join('') + '</ul>' : '') +
+      (rid ? '<p style="margin:22px 0 16px">' + button_(adminLink_(rid), 'Open the record') + '</p>' : '')),
+    body: title + '\n' + intro + '\n\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + (agreed.length ? '\n\nAgreed to:\n- ' + agreed.join('\n- ') : '') + (rid ? '\n\n' + adminLink_(rid) : ''),
+    attachments: [Utilities.newBlob(bytes, 'image/png', 'signature.png')]
+  }); } catch (err) {
+    Logger.log('consent email failed: ' + err);
+    if (!rid) return { ok: false, error: 'send_failed' };          // neither saved nor sent: the client must be told
+    logAct_(rid, 'system', 'email', 'The email with the signed form failed: ' + String(err).slice(0, 200));
+  }
   return { ok: true };
+}
+
+// Adds the form to the newest record with the same phone or email AND the same first name (families share phones); otherwise makes a record.
+function saveConsent_(c, bytes) {
+  var it = DriveApp.getFoldersByName(CONFIG.CONSENT_FOLDER), folder = it.hasNext() ? it.next() : DriveApp.createFolder(CONFIG.CONSENT_FOLDER);
+  var file = folder.createFile(Utilities.newBlob(bytes, 'image/png', today_() + ' ' + c.title + ' - ' + c.fullName + '.png'));
+  try {
+    return withLock_(function () {
+      var first = function (n) { return String(n || '').trim().toLowerCase().split(/\s+/)[0]; }, t = now_();
+      var rec = sameClient_({ id: '', phone: c.phone, email: c.email }, readAll_('Records')).filter(function (r) { return first(r.fullName) === first(c.fullName); })
+        .sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; })[0];
+      if (!rec) {
+        rec = createRecord_({ formType: 'consent', fullName: c.fullName.slice(0, CONFIG.LIMITS.fullName), phone: c.phone, email: c.email, service: CONFIG.CONSENT_SERVICES[c.form], source: 'consent form' }, 'website', { duplicateMinutes: 0 }).record;
+        var row = findRec_(rec.id); row.status = 'Completed'; writeRow_('Records', row._row, row);   // nothing to answer, so it is not a "New Request"
+      }
+      append_('Consents', { id: id_('C'), recordId: rec.id, signedAt: t, form: c.form, title: c.title, fullName: c.fullName, email: c.email, phone: c.phone,
+        formDate: c.formDate, agreed: JSON.stringify(c.agreed), signatureFile: file.getId() });
+      logAct_(rec.id, 'website', 'consent', c.title + ' signed by ' + c.fullName);
+      return rec.id;
+    });
+  } catch (e) { file.setTrashed(true); throw e; }
+}
+function consentOut_(c, withImage) {
+  var o = clean_(c), id = o.signatureFile; delete o.signatureFile;
+  try { o.agreed = JSON.parse(o.agreed || '[]'); } catch (e) { o.agreed = []; }
+  o.signature = '';
+  if (withImage && id) try { o.signature = 'data:image/png;base64,' + Utilities.base64Encode(DriveApp.getFileById(id).getBlob().getBytes()); } catch (e) { Logger.log('signature missing: ' + e); }
+  return o;
+}
+function removeConsents_(test) {
+  var rows = readAll_('Consents').filter(test);
+  rows.forEach(function (c) { if (c.signatureFile) try { DriveApp.getFileById(c.signatureFile).setTrashed(true); } catch (e) { Logger.log('signature not removed: ' + e); } });
+  deleteRows_('Consents', rows.map(function (c) { return c._row; }));
+  return rows.length;
 }
 
 function quarantine_(reason, d, m) {
@@ -434,7 +482,7 @@ function sameClient_(rec, rows) {
 
 function createRecord_(r, by, st) {
   var rows = readAll_('Records'), t = now_(), same = sameClient_(r, rows);
-  var windowMs = Number(st.duplicateMinutes || 15) * 60e3;
+  var windowMs = Number(st.duplicateMinutes == null ? 15 : st.duplicateMinutes) * 60e3;
   var repeat = same.filter(function (x) { return x.service === r.service && Date.now() - new Date(x.createdAt).getTime() < windowMs; })[0];
   if (repeat) {
     append_('Activity', { id: id_('A'), recordId: repeat.id, at: t, by: by, type: 'duplicate', text: 'Same request sent again from ' + (r.page || 'the website') + '; no new record was created.' });
@@ -692,6 +740,7 @@ function removeRecords_(ids) {
   deleteRows_('Records', recs.map(function (r) { return r._row; }));
   deleteRows_('Activity', readAll_('Activity').filter(function (r) { return ids.indexOf(r.recordId) > -1; }).map(function (r) { return r._row; }));
   deleteRows_('Tasks', readAll_('Tasks').filter(function (r) { return ids.indexOf(r.recordId) > -1; }).map(function (r) { return r._row; }));
+  removeConsents_(function (c) { return ids.indexOf(c.recordId) > -1; });
   return recs.length;
 }
 
@@ -711,6 +760,7 @@ var API = {
     return { ok: true, record: rec,
       activity: readAll_('Activity').filter(function (a) { return a.recordId === rec.id; }).map(clean_).sort(function (x, y) { return x.at < y.at ? 1 : -1; }),
       tasks: readAll_('Tasks').filter(function (t) { return t.recordId === rec.id; }).map(taskOut_),
+      consents: readAll_('Consents').filter(function (c) { return c.recordId === rec.id; }).sort(function (x, y) { return x.signedAt < y.signedAt ? 1 : -1; }).map(function (c, i) { return consentOut_(c, i < 10); }),
       related: sameClient_(rec, readAll_('Records')).map(function (x) { return { id: x.id, fullName: x.fullName, service: x.service, status: x.status, submittedAt: x.submittedAt }; }) };
   },
   recordCreate: function (b, me) {
@@ -761,6 +811,7 @@ var API = {
     writeRow_('Records', keep._row, keep);
     readAll_('Activity').filter(function (x) { return ids.indexOf(x.recordId) > -1; }).forEach(function (x) { x.recordId = keep.id; writeRow_('Activity', x._row, x); });
     readAll_('Tasks').filter(function (x) { return ids.indexOf(x.recordId) > -1; }).forEach(function (x) { x.recordId = keep.id; writeRow_('Tasks', x._row, x); });
+    readAll_('Consents').filter(function (x) { return ids.indexOf(x.recordId) > -1; }).forEach(function (x) { x.recordId = keep.id; writeRow_('Consents', x._row, x); });
     readAll_('Records').filter(function (x) { return ids.indexOf(x.duplicateOf) > -1; }).forEach(function (x) { x.duplicateOf = keep.id; writeRow_('Records', x._row, x); });
     deleteRows_('Records', readAll_('Records').filter(function (r) { return ids.indexOf(r.id) > -1; }).map(function (r) { return r._row; }));
     return { ok: true, record: clean_(findRec_(keep.id)) };
@@ -867,7 +918,7 @@ var API = {
     var q = readAll_('Quarantine').filter(function (r) { return r.id === b.id; })[0];
     if (!q) return { ok: false, error: 'not_found' };
     var p = JSON.parse(unsafe_(q.payload) || '{}'), d = p.data || {}, m = p.meta || {};
-    var r = { formType: CONFIG.FORM_TYPES[d.kind] && d.kind !== 'manual' ? d.kind : 'full', fullName: str_(d.name, 80) || '(no name)', phone: str_(d.phone, 30), email: str_(d.email, 120).toLowerCase(),
+    var r = { formType: webKind_(d.kind), fullName: str_(d.name, 80) || '(no name)', phone: str_(d.phone, 30), email: str_(d.email, 120).toLowerCase(),
       service: str_(d.service, 80) || (d.kind === 'message' ? 'General message' : 'Something else / not sure'), clientStatus: CONFIG.CLIENT_STATUS.indexOf(d.client) > -1 ? d.client : '',
       preferredDays: str_(d.days, 40), preferredTime: CONFIG.TIMES.indexOf(d.time) > -1 ? d.time : '', message: str_(d.notes, 1000, true),
       page: str_(m.page, 300), landing: str_(m.landing, 300), referrer: str_(m.referrer, 300), utm_source: str_(m.utm_source, 120), utm_medium: str_(m.utm_medium, 120), utm_campaign: str_(m.utm_campaign, 120) };
@@ -887,12 +938,14 @@ var API = {
     return { ok: true, data: { lookup: String(b.lookup), exportedAt: now_(), business: CONFIG.BUSINESS_NAME, records: recs,
       activity: readAll_('Activity').filter(function (a) { return ids.indexOf(a.recordId) > -1; }).map(clean_),
       tasks: readAll_('Tasks').filter(function (t) { return ids.indexOf(t.recordId) > -1; }).map(clean_),
+      consents: readAll_('Consents').filter(function (c) { return f.rec(c) || ids.indexOf(c.recordId) > -1; }).map(function (c) { return consentOut_(c, true); }),
       quarantine: readAll_('Quarantine').filter(f.q).map(clean_) } };
   },
   privacyErase: function (b) {
     var f = privacyMatch_(b.lookup); if (!f) return { ok: false, error: 'Enter an email address or a phone number with at least 10 digits.' };
     if (String(b.confirm || '') !== 'ERASE') return { ok: false, error: 'Type ERASE to confirm.' };
     var ids = readAll_('Records').filter(f.rec).map(function (r) { return r.id; });
+    removeConsents_(f.rec);
     var n = removeRecords_(ids), qs = readAll_('Quarantine').filter(f.q);
     deleteRows_('Quarantine', qs.map(function (q) { return q._row; }));
     return { ok: true, erased: n, quarantine: qs.length };
@@ -988,7 +1041,7 @@ function analyticsSummary_(days) {
   var leads = zero(), leadSources = {};
   readAll_('Records').forEach(function (r) {
     var day = dayOf_(r.submittedAt);
-    if (leads[day] === undefined || r.formType === 'manual') return;
+    if (leads[day] === undefined || r.formType === 'manual' || r.formType === 'consent') return;
     leads[day]++; leadSources[r.source || 'direct'] = (leadSources[r.source || 'direct'] || 0) + 1;
   });
   var top = function (o, n) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n || 10); };
@@ -1026,7 +1079,7 @@ function dailySummary(force) {
   if (force !== true && p.getProperty('summary_sent') === today) return;   // never twice a day
   var s = settings_(), to = (s.notifyEmails || []).filter(validEmail_); if (!to.length) return;
   var recs = readAll_('Records').filter(function (r) { return r.archived !== 'true'; }), since = Date.now() - 864e5;
-  var fresh = recs.filter(function (r) { return new Date(r.submittedAt).getTime() > since && r.formType !== 'manual'; });
+  var fresh = recs.filter(function (r) { return new Date(r.submittedAt).getTime() > since && r.formType !== 'manual' && r.formType !== 'consent'; });
   var waiting = recs.filter(function (r) { return r.status === CONFIG.STAGES[0]; });
   var tasks = readAll_('Tasks').filter(function (t) { return t.status !== 'Done'; });
   var overdue = tasks.filter(function (t) { return t.due && t.due < today; }), dueToday = tasks.filter(function (t) { return t.due === today; });

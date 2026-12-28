@@ -2,7 +2,7 @@
  * POST /api/consent — the three signed consent forms (eyelash extensions, lash lift, COVID-19).
  * Same checks as /api/request (same origin, JSON only, rate limit, honeypot), plus a signature image
  * that is emailed to the salon as a PNG attachment. Our own script sends the email (consent_ in crm/apps-script/Code.gs);
- * nothing is saved in the CRM. Resend is only used when the script is not configured.
+ * it also saves the form on the client's CRM record. Resend is only used when the script is not configured.
  */
 import { hosts, json } from './request.js';
 import { crmReady, gas, visitorId } from './crm-api.js';
@@ -100,7 +100,7 @@ export async function handleConsent(request, env) {
   if (crmReady(env)) {
     let out = null;
     try {
-      out = await gas(env, { action: 'consent', secret: env.CRM_API_SECRET, origin: url.origin, client: await visitorId(request, env.CRM_API_SECRET), title: FORMS[data.form], data }, 30000);
+      out = await gas(env, { action: 'consent', secret: env.CRM_API_SECRET, origin: url.origin, client: await visitorId(request, env.CRM_API_SECRET), title: FORMS[data.form], data }, 45000);
     } catch { /* unreachable: reported below */ }
     console.log(JSON.stringify({ event: 'consent_crm', ok: Boolean(out && out.ok), error: out && out.error })); // no personal data in logs
     if (out && out.ok) return json({ ok: true });

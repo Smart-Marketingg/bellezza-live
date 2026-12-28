@@ -51,6 +51,7 @@ function formatDate(date, tz, pattern) {
 }
 
 export function createGas({ props = {} } = {}) {
+  let fileSeq = 0; const byId = {};
   const ss = new Spreadsheet();
   const store = Object.assign({}, props);
   const cache = new Map();
@@ -89,8 +90,8 @@ export function createGas({ props = {} } = {}) {
     },
     DriveApp: {
       getFoldersByName: (n) => { const f = folders.filter((x) => x.name === n); let i = 0; return { hasNext: () => i < f.length, next: () => f[i++] }; },
-      createFolder: (n) => { const files = []; const f = { name: n, files, getFilesByName: (x) => { const l = files.filter((y) => y.name === x); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; }, getFiles: () => { let i = 0; return { hasNext: () => i < files.length, next: () => files[i++] }; } }; folders.push(f); return f; },
-      getFileById: () => ({ makeCopy: (name, folder) => { const f = { name, created: new Date(), getDateCreated() { return this.created; }, setTrashed() { folder.files.splice(folder.files.indexOf(f), 1); } }; folder.files.push(f); return f; } })
+      createFolder: (n) => { const files = []; const f = { name: n, files, createFile: (blob) => { const x = { id: 'file-' + (++fileSeq), name: blob.name, trashed: false, getId() { return this.id; }, getBlob: () => ({ getBytes: () => blob.data }), setTrashed(v) { this.trashed = v; } }; files.push(x); byId[x.id] = x; return x; }, getFilesByName: (x) => { const l = files.filter((y) => y.name === x); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; }, getFiles: () => { let i = 0; return { hasNext: () => i < files.length, next: () => files[i++] }; } }; folders.push(f); return f; },
+      getFileById: (id) => byId[id] || ({ makeCopy: (name, folder) => { const f = { name, created: new Date(), getDateCreated() { return this.created; }, setTrashed() { folder.files.splice(folder.files.indexOf(f), 1); } }; folder.files.push(f); return f; } })
     }
   };
   vm.createContext(ctx);
