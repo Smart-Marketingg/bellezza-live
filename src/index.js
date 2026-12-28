@@ -83,6 +83,7 @@ export default {
     if(url.hostname==='blashbeautyspa.com')return Response.redirect(SITE+url.pathname+url.search,301);
     if(p==='/llms.txt'||p.startsWith('/_l/')){
       const a=await env.ASSETS.fetch(request), r=new Response(a.body,a);
+      r.headers.set('strict-transport-security','max-age=31536000');
       if(p.endsWith('.pdf')||!live)r.headers.set('x-robots-tag','noindex');
       if(url.search)r.headers.set('cache-control','public, max-age=31536000, immutable');
       else if(/^\/_l\/[mp]\//.test(p))r.headers.set('cache-control','public, max-age=2592000');
@@ -99,7 +100,7 @@ export default {
     const res=await fetch(new Request(up,{headers:hd,redirect:'manual'}));
     const out=new Headers(res.headers), loc=out.get('location');
     if(loc)out.set('location',loc.replace(ORIGIN,url.origin));
-    out.delete('report-to');out.delete('nel');
+    out.delete('report-to');out.delete('nel');out.set('strict-transport-security','max-age=31536000');
     const priv=PRIVATE.test(p);
     if(res.ok&&request.method==='GET'&&(p==='/admin/admin.js'||p==='/admin/admin.css')){
       const t=await res.text(), c=p.endsWith('.js')?crmJs(t):{ok:true,js:t+crmCss};
