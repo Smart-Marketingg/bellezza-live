@@ -3,11 +3,12 @@
 import {FAQ,OFFERS,H1,TITLE,NEW} from './pages.js';
 import {OFFER,OFFERPAGE,home,gallery,specials,films,swap} from './home.js';
 import {crmJs,crmCss} from './crm.js';
+import {wording,text,MOVED,HELD} from './wording.js';
 NEW[OFFER]=OFFERPAGE;
-const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='9';
+const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='12';
 const GIFT=`<p class="lede">Pick an amount and check out securely with PayPal or Venmo. We email the gift card, so you can forward it or print it out.</p><div class="gcs"><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%2450%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$50</b><i>Buy the $50 card</i></span></a><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%24100%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$100</b><i>Buy the $100 card</i></span></a></div><p class="gift__note">Checkout opens in our secure gift card store. The card is emailed after we confirm the order.</p>`;
 const GOOGLE_VERIFY='oa876zGSPUUNGlhSw8WEjvsrx27Xy2NSwQ89JIEM-Rw';
-const REDIR={'/our-services':'/services','/facial':'/facials','/eyelash-extension':'/lash-extensions','/eyelash-extentions':'/lash-extensions','/eyelash-extensions':'/lash-extensions','/copy-of-home-1':'/','/home':'/','/about-us':'/about','/contact-us':'/contact','/book-online':'/contact','/eyelash-consent-form':'/eyelashconsentform','/copy-of-eyelash-consent-form':'/eyelashliftconsentform','/cancellation-policy':'/faq#cancellation','/lash-lifts':'/lash-lift','/eyebrow-threading':'/threading-tinting'};
+const REDIR={'/our-services':'/services','/facial':'/facials','/eyelash-extension':'/lash-extensions','/eyelash-extentions':'/lash-extensions','/eyelash-extensions':'/lash-extensions','/copy-of-home-1':'/','/home':'/','/about-us':'/about','/contact-us':'/contact','/book-online':'/contact','/eyelash-consent-form':'/eyelashconsentform','/cancellation-policy':'/faq#cancellation','/eyebrow-threading':'/threading',...MOVED,'/_l/bellezza-service-prices.pdf':'/lash-extensions#prices','/_l/bellezza-lash-aftercare-guide.pdf':'/_l/bellezza-lash-aftercare-guide-v2.pdf'};
 const PRIVATE=/^\/(admin|api|eyelashconsentform|eyelashliftconsentform|covidconsentform|thank-you)(\/|\.|$)/;
 const CSP="default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw=' https://www.googletagmanager.com https://connect.facebook.net https://*.callrail.com; style-src 'self'; img-src 'self' data: https:; font-src 'self'; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com https://www.facebook.com https://connect.facebook.net https://*.callrail.com; frame-src https://www.googletagmanager.com https://www.facebook.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com; frame-ancestors 'none'; upgrade-insecure-requests";
 const esc=s=>s.replace(/&(?!\w+;)/g,'&amp;').replace(/"/g,'&quot;');
@@ -27,8 +28,8 @@ function polish(h,p){
   const t=nw?[nw.title,nw.desc]:TITLE[p];
   if(t){
     const [a,b]=t.map(esc);
-    h=h.replace(/<title>[^<]*<\/title>/,`<title>${a}</title>`).replace(/(<meta name="description" content=")[^"]*/,`$1${b}`)
-       .replace(/((?:property="og:title"|name="twitter:title") content=")[^"]*/g,`$1${a}`).replace(/((?:property="og:description"|name="twitter:description") content=")[^"]*/g,`$1${b}`);
+    h=h.replace(/<title>[^<]*<\/title>/,()=>`<title>${a}</title>`).replace(/(<meta name="description" content=")[^"]*/,(m,x)=>x+b)  // functions, because prices like $198 are read as $1 in a replacement string
+       .replace(/((?:property="og:title"|name="twitter:title") content=")[^"]*/g,(m,x)=>x+a).replace(/((?:property="og:description"|name="twitter:description") content=")[^"]*/g,(m,x)=>x+b);
   }
   if(H1[p])h=h.replace(/(<h1 id="h1" class="ph__h">)[^<]*/,`$1${H1[p]}`);
   h=h.replace(/<li><h3>Rebecca Kopke<\/h3>[\s\S]*?<\/li>/g,'')                       // a course description, not a review
@@ -40,16 +41,13 @@ function polish(h,p){
      .replace(/https:\/\/[\w-]+\.filesusr\.com\/ugd\/816b0d_[\w]+\.pdf/g,'/_l/bellezza-lash-aftercare-guide.pdf')
      .replace(/https:\/\/[\w-]+\.filesusr\.com\/ugd\/7198b8_[\w]+\.pdf/g,'/_l/bellezza-service-prices.pdf');
   if(p==='/')h=h.replace('<span class="hero__h2">Stunning lashes in the blink of an eye.</span>','<span class="hero__h2">Stunning lashes in the blink of an eye. Lash extensions, brows and facials in Ocean Township, NJ.</span>');
-  h=h.replace(/(<a class="btn[^>]*>)Learn more<\/a>/g,'$1See the course</a>');
+  h=h.replace(/(<a class="btn[^>]*>)Learn more<\/a>/g,'$1See the workshop</a>');
   if(p==='/gift-cards')h=h.replace(/(<a class="btn[^>]*href=")https:\/\/www\.blashbeautyspa\.com\/gift-cards(">Buy a gift card)/,(m,a,b)=>a+'#buy'+b)
      .replace(/<p class="lede">Simply click the gift card below[\s\S]*?<\/p>\s*<div class="vf__acts">[\s\S]*?<\/div>/,()=>GIFT);
-  // link the two new service pages from the menus and the services page
-  h=h.replace(/(<div class="hd__ddm" id="dd-services">[\s\S]*?<a href="\/lash-extensions"[^>]*>Lash extensions<\/a>)(<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/lash-lift">Lash lift &amp; tint</a>$2<a href="/brow-lamination">Brow lamination</a>');
-  h=h.replace(/(<div class="sheet__sub"[^>]*aria-label="Service pages">[\s\S]*?<a href="\/lash-extensions"[^>]*>[^<]*<\/a>)(<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/lash-lift" data-close>Lash lift &amp; tint</a>$2<a href="/brow-lamination" data-close>Brow lamination</a>')
-     .replace(/<li><a href="[^"]*">Lash lift &amp; tint<\/a><\/li>/,'<li><a href="/lash-lift">Lash lift &amp; tint</a></li>').replace(/(<li><a href="\/threading-tinting"[^>]*>Threading &amp; tinting<\/a><\/li>)/,'$1<li><a href="/brow-lamination">Brow lamination</a></li>');
-  if(p==='/services')h=h.replace('data-service="Lash lift &amp; tint">Request a lash lift</a>','data-service="Lash lift &amp; tint">Request a lash lift</a><a class="tlink" href="/lash-lift">About lash lifts</a>')
-     .replace(/(<span class="menu__n">)Brow Lamination(<\/span>)/,'$1<a href="/brow-lamination">Brow Lamination</a>$2');
-  if(p==='/threading-tinting')h=h.replace(/(<span class="menu__n">)Brow Lamination(<\/span>)/,'$1<a href="/brow-lamination">Brow Lamination</a>$2');
+  // link the brow styling page from the menus and the services page
+  h=h.replace(/(<div class="hd__ddm" id="dd-services">[\s\S]*?<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/brow-sculpt-style">Brow Sculpt &amp; Style</a>');
+  h=h.replace(/(<div class="sheet__sub"[^>]*aria-label="Service pages">[\s\S]*?<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/brow-sculpt-style" data-close>Brow Sculpt &amp; Style</a>')
+     .replace(/(<li><a href="\/threading-tinting"[^>]*>Threading &amp; tinting<\/a><\/li>)/,'$1<li><a href="/brow-sculpt-style">Brow Sculpt &amp; Style</a></li>');
   if(p==='/')h=home(h);
   if(p==='/gallery')h=gallery(h);
   if(p==='/specials')h=specials(h);
@@ -73,7 +71,7 @@ function polish(h,p){
   if(p==='/thank-you')h=h.replace(/<meta name="robots" content="[^"]*">/,'<meta name="robots" content="noindex, follow">');
   head+=`<link rel="stylesheet" href="/_l/polish.css?v=${V}">`;
   if(!PRIVATE.test(p))head+=`<script src="/_l/tracking.js?v=${V}" defer></script><script src="/_l/site.js?v=${V}" defer></script>`;
-  return h.replace('</head>',()=>head+'</head>');
+  return wording(h.replace('</head>',()=>head+'</head>'));
 }
 
 export default {
@@ -81,7 +79,7 @@ export default {
     const url=new URL(request.url), live=url.hostname===HOST;
     let p=url.pathname.length>1?url.pathname.replace(/\/+$/,'')||'/':'/';
     if(url.hostname==='blashbeautyspa.com')return Response.redirect(SITE+url.pathname+url.search,301);
-    if(p==='/llms.txt'||p==='/BingSiteAuth.xml'||p.startsWith('/_l/')){
+    if(p==='/llms.txt'||p==='/BingSiteAuth.xml'||(p.startsWith('/_l/')&&!REDIR[p])){
       const a=await env.ASSETS.fetch(request), r=new Response(a.body,a);
       r.headers.set('strict-transport-security','max-age=31536000');
       if(p.endsWith('.pdf')||!live)r.headers.set('x-robots-tag','noindex');
@@ -91,10 +89,11 @@ export default {
       return r;
     }
     const low=p.toLowerCase();
-    let to=REDIR[low]||(low.startsWith('/online-store')||low.startsWith('/gift-cards/')?'/gift-cards':low.startsWith('/_files/')&&low.endsWith('.pdf')?'/_l/bellezza-service-prices.pdf':null);
+    let to=REDIR[low]||(low.startsWith('/online-store')||low.startsWith('/gift-cards/')?'/gift-cards':low.startsWith('/_files/')&&low.endsWith('.pdf')?'/lash-extensions#prices':null);
+    if(HELD[low])return Response.redirect(url.origin+HELD[low]+url.search,302); // lash lifting is on hold, see wording.js
     if(to){const [a,b]=to.split('#');return Response.redirect(url.origin+a+url.search+(b?'#'+b:''),301)}
     // everything else comes from the site Adnan built
-    const up=new Request(ORIGIN+(NEW[p]?'/hydralips':url.pathname)+url.search,request), hd=new Headers(up.headers);
+    const up=new Request(ORIGIN+(NEW[p]?'/hydralips':p==='/threading'?'/threading-tinting':url.pathname)+url.search,request), hd=new Headers(up.headers);
     for(const k of ['origin','referer']){const v=hd.get(k);if(v&&v.startsWith(url.origin))hd.set(k,v.replace(url.origin,ORIGIN))}
     hd.delete('if-none-match');hd.delete('if-modified-since');
     const res=await fetch(new Request(up,{headers:hd,redirect:'manual'}));
@@ -109,14 +108,15 @@ export default {
     }
     if(live&&!/^\/(admin|api)/.test(p)&&p!=='/thank-you')out.delete('x-robots-tag');else out.set('x-robots-tag','noindex, nofollow');
     if(p==='/sitemap.xml'&&res.ok){
-      const day='2026-12-24', x=(await res.text()).replace(/<lastmod>[^<]*/g,'<lastmod>'+day).replace('</urlset>',Object.keys(NEW).map(u=>`  <url><loc>${SITE+u}</loc><lastmod>${day}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n`).join('')+'</urlset>');
+      const day='2026-12-24', x=text((await res.text()).replace(/<url>(?:(?!<\/url>)[\s\S])*eyelashliftconsentform[\s\S]*?<\/url>\s*/,'')).replace(/<lastmod>[^<]*/g,'<lastmod>'+day).replace('</urlset>',Object.keys(NEW).map(u=>`  <url><loc>${SITE+u}</loc><lastmod>${day}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n`).join('')+'</urlset>');
       out.delete('etag');out.delete('content-length');return new Response(x,{status:200,headers:out});
     }
+    if(p==='/site.webmanifest'&&res.ok){out.delete('etag');out.delete('content-length');return new Response(text(await res.text()),{status:200,headers:out})}
     if(/^\/(admin|api)/.test(p)||!(out.get('content-type')||'').includes('text/html')||!res.body||request.method!=='GET')return new Response(res.body,{status:res.status,headers:out});
     out.delete('etag');out.delete('content-length');out.delete('last-modified');
     if(!priv)out.set('content-security-policy',CSP);
     out.set('cache-control','public, max-age=0, must-revalidate');
     const html=await res.text();
-    return new Response(res.status===200?polish(html,p):html.replace('</head>',`<link rel="stylesheet" href="/_l/polish.css?v=${V}"></head>`),{status:res.status,headers:out});
+    return new Response(res.status===200?polish(html,p):wording(html.replace('</head>',`<link rel="stylesheet" href="/_l/polish.css?v=${V}"></head>`)),{status:res.status,headers:out});
   }
 };
