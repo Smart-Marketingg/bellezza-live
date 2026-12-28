@@ -81,7 +81,7 @@ export default {
     const url=new URL(request.url), live=url.hostname===HOST;
     let p=url.pathname.length>1?url.pathname.replace(/\/+$/,'')||'/':'/';
     if(url.hostname==='blashbeautyspa.com')return Response.redirect(SITE+url.pathname+url.search,301);
-    if(p==='/llms.txt'||p.startsWith('/_l/')){
+    if(p==='/llms.txt'||p==='/BingSiteAuth.xml'||p.startsWith('/_l/')){
       const a=await env.ASSETS.fetch(request), r=new Response(a.body,a);
       r.headers.set('strict-transport-security','max-age=31536000');
       if(p.endsWith('.pdf')||!live)r.headers.set('x-robots-tag','noindex');
