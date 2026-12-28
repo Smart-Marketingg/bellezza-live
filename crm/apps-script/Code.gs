@@ -9,14 +9,14 @@
  * (Execute as: Me, Who has access: Anyone). Full steps: crm/SETUP-GUIDE.md in the website repository.
  *
  * Privacy: this CRM holds appointment requests and messages only. No payment details, no medical
- * information, no consent paperwork (consent forms are handled separately by the website).
+ * information, no consent paperwork (signed consent forms are only emailed, see consent_).
  */
 
 /* =====================================================================================
  * CONFIG — business details and defaults. Change here, then run setup() and deploy a new version.
  * ===================================================================================== */
 var CONFIG = {
-  VERSION: '1.1.0',
+  VERSION: '1.2.0',
   BUSINESS_NAME: 'Bellezza Lash & Beauty Spa',
   BUSINESS_EMAIL: 'blashbeautyspa@gmail.com',
   BUSINESS_PHONE: '(732) 508-6375',
@@ -307,6 +307,7 @@ function doPost(e) {
     if (b.action === 'collect') return json_(secretOk_(b.secret, 'COLLECT_SECRET') ? collect_(b) : { ok: false, error: 'unauthorised' });
     if (!secretOk_(b.secret, 'CRM_API_SECRET')) return json_({ ok: false, error: 'unauthorised' });
     if (b.action === 'submit') return json_(submit_(b));
+    if (b.action === 'consent') return json_(consent_(b));
     return json_(admin_(b));
   } catch (err) {
     var m = String(err && err.message || err);
@@ -393,6 +394,31 @@ function spamReason_(r, m, st) {
   if (el > 0 && el < 2000) return 'Sent less than 2 seconds after the page opened';
   if (/[\u0400-\u04FF]{6,}|[\u4E00-\u9FFF]{6,}/.test(r.message) && !/[a-z]{3,}/i.test(r.message)) return 'Message in an unexpected script';
   return '';
+}
+
+// A signed consent form from the website: emailed to the alert addresses with the signature attached. Not stored in the CRM.
+function consent_(b) {
+  if (!originOk_(b.origin)) return { ok: false, error: 'origin' };
+  var d = b.data || {}, title = str_(b.title, 80), name = (str_(d.first, 60) + ' ' + str_(d.last, 60)).trim();
+  var email = str_(d.email, 120).toLowerCase(), sig = /^data:image\/png;base64,([A-Za-z0-9+\/]+=*)$/.exec(String(d.signature || ''));
+  if (!title || !name || !validEmail_(email) || !sig) return { ok: false, error: 'invalid' };
+  var cache = CacheService.getScriptCache(), rk = 'rl_con_' + str_(b.client, 64), n = Number(cache.get(rk) || 0);
+  if (n >= 6) return { ok: false, error: 'rate_limited' };
+  cache.put(rk, String(n + 1), 3600);
+  var to = (settings_().notifyEmails || []).filter(validEmail_);
+  if (!to.length) to = [CONFIG.BUSINESS_EMAIL];
+  var rows = [['Name', name], ['Email', email], ['Phone', str_(d.phone, 30)], ['Date on the form', str_(d.date, 10) || '-'], ['Received', fmt_(now_())]];
+  var agreed = (Array.isArray(d.agreed) ? d.agreed : []).slice(0, 20).map(function (x) { return str_(x, 400); }).filter(String);
+  var intro = 'Signed on the website. The signature is attached as a picture. Keep this email as your copy of the form.';
+  send_({
+    to: to.join(','), replyTo: email, subject: (title + ': ' + name).slice(0, 120),
+    htmlBody: shell_(title, '<p style="line-height:1.6">' + intro + '</p><table role="presentation" cellpadding="6" style="font-size:15px">' +
+      rows.map(function (r) { return '<tr><td><b>' + esc_(r[0]) + '</b></td><td>' + esc_(r[1]) + '</td></tr>'; }).join('') + '</table>' +
+      (agreed.length ? '<p><b>Agreed to</b></p><ul>' + agreed.map(function (a) { return '<li>' + esc_(a) + '</li>'; }).join('') + '</ul>' : '')),
+    body: title + '\n' + intro + '\n\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + (agreed.length ? '\n\nAgreed to:\n- ' + agreed.join('\n- ') : ''),
+    attachments: [Utilities.newBlob(Utilities.base64Decode(sig[1]), 'image/png', 'signature.png')]
+  });
+  return { ok: true };
 }
 
 function quarantine_(reason, d, m) {

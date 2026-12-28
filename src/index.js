@@ -5,6 +5,7 @@ import {OFFER,OFFERPAGE,home,gallery,specials,films,swap} from './home.js';
 import {crmJs,crmCss} from './crm.js';
 import {handleCrm,handleCollect,crmReady} from './crm-api.js';
 import {handleRequest} from './request.js';
+import {handleConsent} from './consent.js';
 import {wording,text,MOVED,HELD} from './wording.js';
 NEW[OFFER]=OFFERPAGE;
 const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='12';
@@ -96,7 +97,7 @@ export default {
     if(to){const [a,b]=to.split('#');return Response.redirect(url.origin+a+url.search+(b?'#'+b:''),301)}
     // Client Manager back end (crm/): our own Google Sheet and script. Without these settings the calls go to the old back end, as before.
     if(crmReady(env)){
-      const f=p==='/api/crm'?handleCrm:p==='/api/request'?handleRequest:p==='/api/collect'?handleCollect:null;
+      const f=p==='/api/crm'?handleCrm:p==='/api/request'?handleRequest:p==='/api/collect'?handleCollect:p==='/api/consent'?handleConsent:null;
       if(f){const r=await f(request,env,ctx.waitUntil.bind(ctx)), a=new Response(r.body,r);a.headers.set('x-robots-tag','noindex, nofollow');a.headers.set('x-crm-backend','own');a.headers.set('strict-transport-security','max-age=31536000');return a}
     }
     // everything else comes from the site Adnan built

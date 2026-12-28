@@ -39,7 +39,14 @@ test('not configured: calls still go to the old back end', async () => {
   assert.equal(calls[0].url, OLD + '/api/request');
 });
 
-test('consent forms never go to the CRM', async () => {
-  const { calls } = await run('/api/consent', { x: 1 }, ENV);
+test('consent forms go to our script when configured, else to the old site', async () => {
+  const body = { form: 'eyelash', first: 'Ana', last: 'Lee', email: 'ana@example.com', phone: '7325550100', date: '2026-12-18', signature: 'data:image/png;base64,' + 'iVBORw0KGgo'.repeat(40) };
+  const own = await run('/api/consent', body, ENV);
+  assert.ok(own.res.ok);
+  assert.equal(own.calls[0].url, ENV.GAS_URL);
+  const sent = JSON.parse(own.calls[0].body);
+  assert.equal(sent.action, 'consent');
+  assert.equal(sent.data.signature, body.signature);
+  const { calls } = await run('/api/consent', body, {});
   assert.equal(calls[0].url, OLD + '/api/consent');
 });

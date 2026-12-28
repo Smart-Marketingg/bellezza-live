@@ -80,7 +80,7 @@ export function createGas({ props = {} } = {}) {
       newBlob: (data, type, name) => ({ data, type, name, getAs() { return this; }, setName(n) { this.name = n; return this; } })
     },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ text: t, setMimeType() { return this; }, getContent() { return this.text; } }) },
-    MailApp: { sendEmail: (m) => { mails.push(Object.assign({ at: new Date().toISOString() }, m, { inlineImages: undefined, attachments: undefined })); }, getRemainingDailyQuota: () => 100 },
+    MailApp: { sendEmail: (m) => { mails.push(Object.assign({ at: new Date().toISOString() }, m, { inlineImages: undefined, attachments: undefined, attached: (m.attachments || []).length })); }, getRemainingDailyQuota: () => 100 },
     UrlFetchApp: { fetch: () => ({ getResponseCode: () => 404, getContent: () => [] }) },
     ScriptApp: {
       WeekDay: { SUNDAY: 'SUNDAY' },
