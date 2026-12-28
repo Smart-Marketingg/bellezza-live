@@ -3,6 +3,8 @@
 import {FAQ,OFFERS,H1,TITLE,NEW} from './pages.js';
 import {OFFER,OFFERPAGE,home,gallery,specials,films,swap} from './home.js';
 import {crmJs,crmCss} from './crm.js';
+import {handleCrm,handleCollect,crmReady} from './crm-api.js';
+import {handleRequest} from './request.js';
 import {wording,text,MOVED,HELD} from './wording.js';
 NEW[OFFER]=OFFERPAGE;
 const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='12';
@@ -75,7 +77,7 @@ function polish(h,p){
 }
 
 export default {
-  async fetch(request,env){
+  async fetch(request,env,ctx){
     const url=new URL(request.url), live=url.hostname===HOST;
     let p=url.pathname.length>1?url.pathname.replace(/\/+$/,'')||'/':'/';
     if(url.hostname==='blashbeautyspa.com')return Response.redirect(SITE+url.pathname+url.search,301);
@@ -92,6 +94,11 @@ export default {
     let to=REDIR[low]||(low.startsWith('/online-store')||low.startsWith('/gift-cards/')?'/gift-cards':low.startsWith('/_files/')&&low.endsWith('.pdf')?'/lash-extensions#prices':null);
     if(HELD[low])return Response.redirect(url.origin+HELD[low]+url.search,302); // lash lifting is on hold, see wording.js
     if(to){const [a,b]=to.split('#');return Response.redirect(url.origin+a+url.search+(b?'#'+b:''),301)}
+    // Client Manager back end (crm/): our own Google Sheet and script. Without these settings the calls go to the old back end, as before.
+    if(crmReady(env)){
+      const f=p==='/api/crm'?handleCrm:p==='/api/request'?handleRequest:p==='/api/collect'?handleCollect:null;
+      if(f){const r=await f(request,env,ctx.waitUntil.bind(ctx)), a=new Response(r.body,r);a.headers.set('x-robots-tag','noindex, nofollow');a.headers.set('x-crm-backend','own');a.headers.set('strict-transport-security','max-age=31536000');return a}
+    }
     // everything else comes from the site Adnan built
     const up=new Request(ORIGIN+(NEW[p]?'/hydralips':p==='/threading'?'/threading-tinting':url.pathname)+url.search,request), hd=new Headers(up.headers);
     for(const k of ['origin','referer']){const v=hd.get(k);if(v&&v.startsWith(url.origin))hd.set(k,v.replace(url.origin,ORIGIN))}

@@ -21,3 +21,19 @@ Launch layer (Cloudflare Pages project `bellezza-live`) in front of Adnan's site
 
 ## New client offer and Client Manager
 `/new-client-offer` (src/home.js, public/_l/site.js) is the separate 50% off form. `src/crm.js` adds the Form column, filter and pipeline lane to /admin/admin.js; check the `x-crm-offer` header says `on`.
+
+## Client Manager back end (CRM)
+The Client Manager's data and emails run on the Google Sheet **Bellezza Client Manager** and the script attached to it. Both belong to info@smartmarketingg.com; web@smartmarketingg.com is an Editor and a CRM Owner.
+- Sheet: https://docs.google.com/spreadsheets/d/1C_3ZC88wNyfEtjiI37SawVtNOQkAOLC69oQvKx5Vi1k/edit (script: Extensions > Apps Script)
+- `crm/apps-script/` is the copy of that script. `src/crm-api.js` and `src/request.js` connect the website to it.
+- People and alert emails: change them in /admin (Team, Settings). No code needed.
+
+To change the script:
+1. Edit `crm/apps-script/Code.gs` here and run `npm test`.
+2. Paste the whole file into the script editor and save.
+3. Deploy > Manage deployments > pencil > Version: **New version** > Deploy. Saving alone changes nothing on the site. Never use "New deployment": it makes a new address the site does not know.
+4. Check that "Execute as" still says info@. If it does not, cancel and publish from the info@ account, because emails are sent by the account named there.
+5. Commit and push, so this copy matches the script.
+
+If the script's address or keys change, run `./crm/connect.sh`, then `./deploy.sh`. The keys are never saved in this repository.
+Check: `/api/crm` answers with the header `x-crm-backend: own`. Without the keys the site falls back to the old back end on `bellezza-lash-beauty-spa`.
