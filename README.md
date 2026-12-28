@@ -27,6 +27,7 @@ The Client Manager's data and emails run on the Google Sheet **Bellezza Client M
 - Sheet: https://docs.google.com/spreadsheets/d/1C_3ZC88wNyfEtjiI37SawVtNOQkAOLC69oQvKx5Vi1k/edit (script: Extensions > Apps Script)
 - `crm/apps-script/` is the copy of that script. `src/crm-api.js` and `src/request.js` connect the website to it.
 - People and alert emails: change them in /admin (Team, Settings). No code needed.
+- Signed consent forms (`src/consent.js`, `consent_` in Code.gs) are emailed with the signature to the same alert addresses. They are not saved in the CRM.
 
 To change the script:
 1. Edit `crm/apps-script/Code.gs` here and run `npm test`.
