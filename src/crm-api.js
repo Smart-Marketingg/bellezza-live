@@ -10,6 +10,42 @@
  */
 import { json } from './request.js';
 
+/* Smart Marketing: a lead from an unpaid Google search is always called "Google SEO" in the Client Manager.
+   Google Ads clicks, the Google Business Profile and other search engines keep their own names.
+   since: this site did not record Google Ads clicks before that day, so older Google leads keep the name they had. */
+var googleSeo = (function () {
+  var NAME = 'Google SEO', SINCE = '2026-12-30';
+  var PAID = /cpc|ppc|cpm|paid|display|banner|^ads?$|sponsored|retarget|remarket/, GBP = /gbp|gmb|business|maps|local/, CLICK = /(gclid|gbraid|wbraid|dclid)[= ]/i;
+  function low(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+  function isGoogle(ref) {   // google.com, www.google.co.uk, the Google app; not Gmail, Gemini, Docs or ads pages
+    var h = low(ref).replace(/^[a-z-]+:\/\//, '').split(/[\/?#:]/)[0].replace(/^www\./, '');
+    return /^google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(h) || h === 'com.google.android.googlequicksearchbox';
+  }
+  function fromSearch(r) {
+    var s = low(r.utm_source || r.utmSource), m = low(r.utm_medium || r.utmMedium || r.medium), c = low(r.utm_campaign || r.utmCampaign || r.campaign), src = low(r.source);
+    if (PAID.test(m) || GBP.test(s + ' ' + m + ' ' + c) || r.clickId || CLICK.test([r.landing, r.landingPage, r.referrer].join(' '))) return false;
+    if (s) return s === 'google' && /organic|seo/.test(m);
+    if (m && !/organic|seo/.test(m)) return false;
+    if (src && !/^(direct|search|google|google search|google ?\/ ?organic|(www\.)?google\.[a-z.]+)$/.test(src) && !isGoogle(src)) return false;
+    return isGoogle(r.referrer) || /^google( search| ?\/ ?organic)?$/.test(src) || isGoogle(src);
+  }
+  function lead(r) {
+    var ch = String(r.channel || ''), src = String(r.source || ''), utm = low(r.utm_source || r.utmSource), long = /Organic search( \(google[^)]*\))?/i;
+    function rename(t) { return t.replace(long, function (all, g) { return g || utm === 'google' ? NAME : all; }); }
+    if (long.test(ch) || long.test(src)) { if (ch) r.channel = rename(ch); r.source = rename(src); return; }
+    if (ch || (SINCE && String(r.createdAt || '') < SINCE)) return;
+    if (fromSearch(r)) r.source = NAME;
+  }
+  return function walk(o, depth) {
+    depth = depth || 0;
+    if (!o || typeof o !== 'object' || depth > 6) return o;
+    if (Array.isArray(o)) { o.forEach(function (x) { walk(x, depth + 1); }); return o; }
+    if (o.createdAt && ('referrer' in o || 'source' in o || 'channel' in o)) lead(o);
+    else Object.keys(o).forEach(function (k) { walk(o[k], depth + 1); });
+    return o;
+  };
+})();
+
 const enc = new TextEncoder();
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -116,7 +152,7 @@ export async function handleCrm(request, env) {
   try {
     const out = await gas(env, { ...rest, secret: env.CRM_API_SECRET, origin: url.origin, client: await visitorId(request, env.CRM_API_SECRET) });
     const status = out && out.ok === false ? ({ signin: 401, forbidden: 403, not_found: 404, rate_limited: 429, busy: 503, unauthorised: 502 }[out.error] || 200) : 200;
-    return json(out, status);
+    return json(googleSeo(out), status);
   } catch (e) {
     console.log(JSON.stringify({ event: 'crm_unreachable', action: body.action, reason: String(e && e.message || e).slice(0, 80) }));
     return json({ ok: false, error: 'unreachable' }, 502);
