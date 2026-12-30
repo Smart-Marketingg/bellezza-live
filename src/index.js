@@ -2,13 +2,14 @@
 // The pages, forms (/api) and Client Manager (/admin) still come from ORIGIN; this adds polish, SEO, redirects and tags.
 import {FAQ,OFFERS,H1,TITLE,NEW} from './pages.js';
 import {OFFER,OFFERPAGE,home,gallery,specials,films,swap} from './home.js';
+import {COURSE,COURSEPAGE,courseLd,courseNav} from './course.js';
 import {crmJs,crmCss} from './crm.js';
 import {handleCrm,handleCollect,crmReady} from './crm-api.js';
 import {handleRequest} from './request.js';
 import {handleConsent} from './consent.js';
 import {wording,text,MOVED,HELD} from './wording.js';
-NEW[OFFER]=OFFERPAGE;
-const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='13';
+NEW[OFFER]=OFFERPAGE;NEW[COURSE]=COURSEPAGE;
+const ORIGIN='https://bellezza-lash-beauty-spa.pages.dev', HOST='www.blashbeautyspa.com', SITE='https://'+HOST, V='14';
 const GIFT=`<p class="lede">Pick an amount and check out securely with PayPal or Venmo. We email the gift card, so you can forward it or print it out.</p><div class="gcs"><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%2450%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$50</b><i>Buy the $50 card</i></span></a><a class="gc" href="https://store26385233.company.site/#!/~/cart/create=%7B%22gotoCheckout%22%3Atrue%2C%22products%22%3A%5B%7B%22id%22%3A182382953%2C%22quantity%22%3A1%2C%22options%22%3A%7B%22Amount%22%3A%22%24100%22%7D%7D%5D%7D"><span class="gc__t">Gift card</span><img src="/assets/img/logo-640-v2.webp" width="280" height="82" alt="Bellezza Lash &amp; Beauty Spa" loading="lazy" decoding="async"><span class="gc__b"><b>$100</b><i>Buy the $100 card</i></span></a></div><p class="gift__note">Checkout opens in our secure gift card store. The card is emailed after we confirm the order.</p>`;
 const GOOGLE_VERIFY='oa876zGSPUUNGlhSw8WEjvsrx27Xy2NSwQ89JIEM-Rw';
 const REDIR={'/our-services':'/services','/facial':'/facials','/eyelash-extension':'/lash-extensions','/eyelash-extentions':'/lash-extensions','/eyelash-extensions':'/lash-extensions','/copy-of-home-1':'/','/home':'/','/about-us':'/about','/contact-us':'/contact','/book-online':'/contact','/eyelash-consent-form':'/eyelashconsentform','/cancellation-policy':'/faq#cancellation','/eyebrow-threading':'/threading',...MOVED,'/_l/bellezza-service-prices.pdf':'/lash-extensions#prices','/_l/bellezza-lash-aftercare-guide.pdf':'/_l/bellezza-lash-aftercare-guide-v2.pdf'};
@@ -22,11 +23,11 @@ function polish(h,p){
   const nw=NEW[p];
   if(nw){
     h=h.replaceAll(' aria-current="page"','');
-    h=h.replace(/<main id="main"[^>]*>[\s\S]*<\/main>/,()=>`<main id="main" tabindex="-1">${nw.main}${p===OFFER?'':(h.match(/<section class="rv"[\s\S]*?<\/section>/)||[''])[0]+(h.match(/<section class="cta"[\s\S]*?<\/section>/)||[''])[0]}</main>`);
+    h=h.replace(/<main id="main"[^>]*>[\s\S]*<\/main>/,()=>`<main id="main" tabindex="-1">${nw.main}${p===OFFER||p===COURSE?'':(h.match(/<section class="rv"[\s\S]*?<\/section>/)||[''])[0]+(h.match(/<section class="cta"[\s\S]*?<\/section>/)||[''])[0]}</main>`);
     if(p===OFFER)h=h.replace(/(<a class="dock__main" href=")[^"]*("[^>]*>[\s\S]*?<span>)[^<]*/,'$1#claim$2Get offer').replace(/(id="main"|<header[\s\S]*?<\/header>)/,m=>m.replace(/is-(?:on|cur|here|active)\b/g,''));
     h=h.replace(/<link rel="canonical"[^>]*>/,`<link rel="canonical" href="${SITE+p}">`).replace(/(property="og:url" content=")[^"]*/,`$1${SITE+p}`)
        .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(m,j)=>/"BeautySalon","name"|"@type":"BeautySalon"/.test(j.slice(0,120))?m:'');
-    h=h.replace('</head>',ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],p===OFFER?['Specials','/specials']:['Services','/services'],[nw.name.replace('&amp;','&'),p]].map(([n,u],i)=>({'@type':'ListItem',position:i+1,name:n,item:SITE+u}))})+'</head>');
+    h=h.replace('</head>',ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],...(p===COURSE?[]:[p===OFFER?['Specials','/specials']:['Services','/services']]),[nw.name.replace('&amp;','&'),p]].map(([n,u],i)=>({'@type':'ListItem',position:i+1,name:n,item:SITE+u}))})+'</head>');
   }
   const t=nw?[nw.title,nw.desc]:TITLE[p];
   if(t){
@@ -51,6 +52,8 @@ function polish(h,p){
   h=h.replace(/(<div class="hd__ddm" id="dd-services">[\s\S]*?<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/brow-sculpt-style">Brow Sculpt &amp; Style</a>');
   h=h.replace(/(<div class="sheet__sub"[^>]*aria-label="Service pages">[\s\S]*?<a href="\/threading-tinting"[^>]*>[^<]*<\/a>)/,'$1<a href="/brow-sculpt-style" data-close>Brow Sculpt &amp; Style</a>')
      .replace(/(<li><a href="\/threading-tinting"[^>]*>Threading &amp; tinting<\/a><\/li>)/,'$1<li><a href="/brow-sculpt-style">Brow Sculpt &amp; Style</a></li>');
+  h=courseNav(h,p);
+  if(p===COURSE)h=h.replace('</head>',()=>ld(courseLd(SITE))+'</head>');
   if(p==='/')h=home(h);
   if(p==='/gallery')h=gallery(h);
   if(p==='/specials')h=specials(h);
@@ -125,6 +128,6 @@ export default {
     if(!priv)out.set('content-security-policy',CSP);
     out.set('cache-control','public, max-age=0, must-revalidate');
     const html=await res.text();
-    return new Response(res.status===200?polish(html,p):wording(html.replace('</head>',`<link rel="stylesheet" href="/_l/polish.css?v=${V}"></head>`)),{status:res.status,headers:out});
+    return new Response(res.status===200?polish(html,p):wording(courseNav(html,p).replace('</head>',`<link rel="stylesheet" href="/_l/polish.css?v=${V}"></head>`)),{status:res.status,headers:out});
   }
 };
