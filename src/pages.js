@@ -10,7 +10,7 @@ export const FAQ={
  '/threading':[
   ['How much is eyebrow threading at Bellezza?','Eyebrow threading is $20. Full face threading is $54.'],
   ['Do you thread more than eyebrows?','Yes. We also thread the upper lip, lower lip, chin, forehead, side burns, cheeks and full face, from $8.'],
-  ['Can I add color to my brows?','Yes. Brow Color Enhancement is temporary cosmetic brow makeup, without dye or henna.'],
+  ['Can I add color to my brows?','Yes. Brow Color Enhancement is temporary cosmetic brow makeup.'],
   ['Who does the threading?','Yogi Suthar is our brow artist, in our studio at 883 W Park Ave in Ocean Township, NJ.']],
  '/waxing':[
   ['How long does waxing last?','You can expect results to last from two to eight weeks. Waxing removes the hair from the root, so skin stays smooth longer than with shaving.'],
@@ -22,8 +22,7 @@ export const FAQ={
   ['What happens during a facial?','A Bellezza facial can include skin analysis, steam, cleansing, microdermabrasion, a mask with ice globes, a custom serum, LED and moisturizer.']],
  '/brow-sculpt-style':[
   ['What is Brow Sculpt &amp; Style?',SCULPT],
-  ['Are chemicals used?','No. Brow Sculpt &amp; Style is a temporary, non-chemical styling service.'],
-  ['Can I add color?','Yes. Brow Color Enhancement is temporary cosmetic brow makeup, without dye or henna. Ask for it when you request your visit.']],
+  ['Can I add color?','Yes. Brow Color Enhancement is temporary cosmetic brow makeup. Ask for it when you request your visit.']],
 };
 const L='Eyelash extensions';
 export const OFFERS={
@@ -45,6 +44,6 @@ const page=o=>`<section class="ph" data-hero aria-label="${o.h1}"><div class="wr
 <section class="ed" id="prices" aria-labelledby="h-p"><div class="wrap ed__grid"><figure class="ed__fig">${o.fig}<figcaption>${o.cap}</figcaption></figure><div class="ed__copy"><p class="caps">Prices</p><h2 id="h-p" class="h2">${o.h2}</h2>${menu(o.menu)}<div class="ed__acts"><a class="btn btn--ink" href="/contact#book">${o.cta}</a><a class="tlink" href="${o.next[0]}">${o.next[1]}</a></div></div></div></section>
 <!--faq-->`;
 export const NEW={
- '/brow-sculpt-style':{name:'Brow Sculpt &amp; Style',title:'Brow Sculpt & Style in Ocean Township, NJ | Bellezza',desc:'Brow Sculpt & Style in Ocean Township, NJ: temporary, non-chemical brow styling at Bellezza Lash & Beauty Spa. Call (732) 508-6375 or request a visit.',
+ '/brow-sculpt-style':{name:'Brow Sculpt &amp; Style',title:'Brow Sculpt & Style in Ocean Township, NJ | Bellezza',desc:'Brow Sculpt & Style in Ocean Township, NJ: temporary brow styling at Bellezza Lash & Beauty Spa. Call (732) 508-6375 or request a visit.',
   main:page({name:'Brow Sculpt &amp; Style',h1:'Brow Sculpt &amp; Style in Ocean Township.',lede:SCULPT,hero:img('/_l/p/j47-960.webp','Shaped, defined brows',1039,1299),fig:img('/_l/p/m53-960.webp','Eyebrow threading at Bellezza',5497,6871),cap:'Brows at Bellezza',h2:'Brow services.',menu:[['Brow Sculpt &amp; Style','Call for price',SCULPT],['Brow Color Enhancement','Call for price',COLOR],['Eyebrow Threading','$20']],cta:'Request a brow visit',next:['/threading','See eyebrow threading']})},
 };

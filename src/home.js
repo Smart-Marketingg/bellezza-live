@@ -40,7 +40,7 @@ const poster=(n,w,x)=>`<img class="hero__poster" src="/_l/m/${n}-1080.webp" srcs
 const blank='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const SVC=[
  ['/lash-extensions','Lash extensions','Classic, hybrid and volume sets, placed one lash at a time.','from $198','o2','Allison placing lash extensions'],
- ['/brow-sculpt-style','Brow Sculpt &amp; Style','Temporary, non-chemical brow styling.','Call for price','j47','Shaped, defined brows'],
+ ['/brow-sculpt-style','Brow Sculpt &amp; Style','Temporary brow styling.','Call for price','j47','Shaped, defined brows'],
  ['/threading','Eyebrow threading','Clean, defined arches by Yogi.','from $20','m51','Eyebrow threading close-up'],
  ['/facials','Facials','Microdermabrasion, hydrating and more.','from $98','f17','A sheet mask during a facial'],
  ['/hydralips','Hydra Lips','A smoother, plumper pout.','$99','j28','A Hydra Lips treatment with a lip mask'],

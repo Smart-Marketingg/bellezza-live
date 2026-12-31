@@ -4,8 +4,8 @@
 // do not publish it until she confirms the service and its description.
 const A='(?:&amp;|&)';
 const re=(s,f='g')=>new RegExp(s.replaceAll('&&',A),f);
-export const COLOR='Temporary cosmetic brow makeup that adds color and definition to your brows. No dye and no henna.';
-export const SCULPT='Temporary, non-chemical brow styling that shapes and defines your brows.';
+export const COLOR='Temporary cosmetic brow makeup that adds color and definition to your brows.';
+export const SCULPT='Temporary brow styling that shapes and defines your brows.';
 export const LICENSE='All participants must hold a valid cosmetology and hairstyling license or esthetician (skin care specialist) license to attend our 360 Lash Workshop. Upon successful completion of the workshop, participants will receive a Certificate of Completion.';
 export const NOTLICENSE='The workshop does not provide a professional license and does not qualify an unlicensed individual to perform lash services.';
 export const MOVED={'/threading-tinting':'/threading','/brow-lamination':'/brow-sculpt-style'};
